@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common'
+import { BadRequestException, ForbiddenException, Injectable, UnprocessableEntityException } from '@nestjs/common'
 import * as Papa from 'papaparse'
 import { z } from 'zod'
 import { parseDecimal } from '~/common/utils/parse-decimal'
@@ -10,21 +10,42 @@ import {
   ZDemographicEvolutionCustomFile,
 } from '~/schemas/demographic-evolution-custom/demographic-evolution-custom'
 
+/**
+ * Le recalage sur la référence INSEE se fait à l'année de base du millésime : une projection
+ * sans valeur non nulle pour cette année ne peut pas être utilisée par le calcul.
+ */
+function assertCoversBaseYear(data: Array<{ year: number; value: number }>, baseYear: number): void {
+  if (!data.some((point) => point.year === baseYear && point.value !== 0)) {
+    throw new BadRequestException(
+      `Le fichier doit contenir la colonne MENAGES_${baseYear} (année de base du millésime), avec des valeurs non nulles.`,
+    )
+  }
+}
+
 @Injectable()
 export class DemographicEvolutionCustomService {
   constructor(private readonly prisma: PrismaService) {}
 
   async upsert(userId: string, data: TCreateDemographicEvolutionCustomDto) {
+    let baseMillesime: string
+
     if (data.scenarioId) {
-      const ownsScenario = await this.prisma.scenario.findFirst({
+      const ownedScenario = await this.prisma.scenario.findFirst({
         where: { id: data.scenarioId, userId },
-        select: { id: true },
+        select: { millesime: true },
       })
 
-      if (!ownsScenario) {
+      if (!ownedScenario) {
         throw new ForbiddenException('Accès refusé à ce scénario')
       }
+      baseMillesime = ownedScenario.millesime
+    } else {
+      // Import fait avant la création du scénario : celui-ci prendra le millésime actif.
+      baseMillesime = (await this.prisma.dataPackVersion.findFirstOrThrow({ where: { isActive: true }, select: { millesime: true } }))
+        .millesime
     }
+
+    assertCoversBaseYear(data.data, Number(baseMillesime))
 
     const existing = await this.prisma.demographicEvolutionOmphaleCustom.findFirst({
       where: {
@@ -69,9 +90,31 @@ export class DemographicEvolutionCustomService {
     return this.findAndRecalibrate(condition, baseYear)
   }
 
+  /**
+   * Projection importée d'un EPCI pour un scénario, recalée sur la référence INSEE de l'année de base.
+   *
+   * `undefined` si le scénario n'a pas de projection importée pour cet EPCI : le calcul prend alors
+   * les projections Omphale. Une projection importée mais inutilisable (année de base absente,
+   * valeur nulle, référence INSEE manquante) lève une erreur : la remplacer en silence par Omphale
+   * donnait des besoins faux sans que rien ne le signale.
+   */
   async findFirstByScenarioAndEpci(scenarioId: string, epciCode: string, baseYear: number) {
     const condition = Prisma.sql`AND deoc.scenario_id = ${scenarioId} AND deoc.epci_code = ${epciCode}`
     const results = await this.findAndRecalibrate(condition, baseYear)
+
+    if (results.length === 0) {
+      const imported = await this.prisma.demographicEvolutionOmphaleCustom.findFirst({
+        where: { scenarioId, epciCode },
+        select: { id: true },
+      })
+      if (imported) {
+        throw new UnprocessableEntityException(
+          `La projection démographique importée pour l'EPCI ${epciCode} ne peut pas être recalée sur l'année ${baseYear} : ` +
+            `le fichier doit contenir une valeur non nulle pour MENAGES_${baseYear}, et la projection INSEE de référence doit exister. ` +
+            'Importez de nouveau un fichier couvrant cette année.',
+        )
+      }
+    }
 
     // There should be only one result, given a scenarioId and epciCode
     if (results.length > 1) {
@@ -95,9 +138,11 @@ export class DemographicEvolutionCustomService {
             deo.central_c AS reference_insee,
             elem ->> 'value' AS reference_custom
           FROM demographic_evolution_omphale_custom deoc
-          LEFT JOIN demographic_evolution_omphale deo ON deoc.epci_code = deo.epci_code AND deo.year = ${baseYear} AND deo.millesime = ${baseYearStr},
+          INNER JOIN demographic_evolution_omphale deo
+            ON deoc.epci_code = deo.epci_code AND deo.year = ${baseYear} AND deo.millesime = ${baseYearStr} AND deo.central_c IS NOT NULL,
           LATERAL jsonb_array_elements(deoc.data) AS elem
           WHERE elem ->> 'year' = ${baseYearStr}
+            AND (elem ->> 'value')::numeric <> 0
           ${sqlCondition}
         )
       SELECT
