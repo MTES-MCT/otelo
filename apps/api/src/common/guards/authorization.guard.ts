@@ -3,7 +3,7 @@ import { Reflector } from '@nestjs/core'
 import { fromNodeHeaders } from 'better-auth/node'
 import { Request } from 'express'
 import { AuthService } from '~/auth/auth.service'
-import { auth } from '~/auth/better-auth'
+import { auth, type Session as TSession } from '~/auth/better-auth'
 import { ACCESS_CONTROL_KEY, TModelAccess } from '~/common/decorators/control-access.decorator'
 import { Role, UserType } from '~/generated/prisma/enums'
 import { TUser } from '~/schemas/users/user'
@@ -16,11 +16,9 @@ export class AuthorizationGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const request = context.switchToHttp().getRequest<Request>()
+    const request = context.switchToHttp().getRequest<Request & { session?: unknown }>()
 
-    const session = await auth.api.getSession({
-      headers: fromNodeHeaders(request.headers),
-    })
+    const session = await this.resolveSession(request)
     const user = session?.user
     const modelAccess = this.reflector.getAllAndOverride<TModelAccess>(ACCESS_CONTROL_KEY, [context.getHandler(), context.getClass()])
 
@@ -58,5 +56,22 @@ export class AuthorizationGuard implements CanActivate {
     }
 
     return true
+  }
+
+  /**
+   * Session de la requête.
+   *
+   * Le guard global de better-auth (@thallesp/nestjs-better-auth) l'a déjà lue et posée sur
+   * `request.session` (objet, ou null sans session) : on la réutilise plutôt que de refaire la
+   * même lecture en base à chaque requête. Si ce guard n'est pas passé, on la lit nous-mêmes.
+   */
+  private async resolveSession(request: Request & { session?: unknown }): Promise<TSession | null> {
+    if (typeof request.session === 'object') {
+      return request.session as TSession | null
+    }
+
+    return auth.api.getSession({
+      headers: fromNodeHeaders(request.headers),
+    })
   }
 }

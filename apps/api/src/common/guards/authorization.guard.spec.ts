@@ -172,6 +172,32 @@ describe('AuthorizationGuard', () => {
   })
 
   /** La règle est « rôle *ou* type de compte » : le pilotage s'ouvre aux agents DREAL. */
+  describe('session déjà lue par le guard de better-auth', () => {
+    const contextWithSession = (session: unknown) =>
+      ({
+        switchToHttp: () => ({ getRequest: () => ({ headers: {}, params: {}, session }) }),
+        getHandler: () => undefined,
+        getClass: () => undefined,
+      }) as unknown as ExecutionContext
+
+    it('should reuse the session attached to the request instead of reading it again', async () => {
+      mockReflector.getAllAndOverride.mockReturnValueOnce({ roles: ['USER'] })
+      authService.hasRole.mockReturnValue(true)
+
+      const result = await guard.canActivate(contextWithSession({ user: { role: 'USER', hasAccess: true }, session: {} }))
+
+      expect(result).toBe(true)
+      expect(mockGetSession).not.toHaveBeenCalled()
+    })
+
+    it('should treat a null session as anonymous without reading it again', async () => {
+      mockReflector.getAllAndOverride.mockReturnValueOnce({ roles: ['USER'] })
+
+      expect(await guard.canActivate(contextWithSession(null))).toBe(false)
+      expect(mockGetSession).not.toHaveBeenCalled()
+    })
+  })
+
   describe('autorisation par type de compte', () => {
     const withUser = (user: Record<string, unknown>, modelAccess: TModelAccess) => {
       const context = createMock<ExecutionContext>()
