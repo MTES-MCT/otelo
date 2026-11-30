@@ -1,4 +1,4 @@
-import { Controller, Get, HttpCode, HttpStatus, NotFoundException, Param, Query, UseGuards } from '@nestjs/common'
+import { Controller, Get, HttpCode, HttpStatus, NotFoundException, Param, Query, Req, UseGuards } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { TEpciNeighborsResponse } from '@otelo/shared'
 import { User } from '~/common/decorators/authenticated-user'
@@ -29,8 +29,14 @@ export class EpciNeighborsController {
   })
   @Get('access-check')
   @HttpCode(HttpStatus.OK)
-  checkAccess(@User() user: TUser): { hasAccess: boolean } {
-    if (user.role === Role.ADMIN) {
+  checkAccess(
+    @User() user: TUser,
+    @Req() request: { session?: { session?: { impersonatedBy?: string | null } } | null },
+  ): {
+    hasAccess: boolean
+  } {
+    // Même règle que EpciNeighborsAccessGuard : un administrateur qui impersonne garde l'accès.
+    if (user.role === Role.ADMIN || request.session?.session?.impersonatedBy) {
       return { hasAccess: true }
     }
 
