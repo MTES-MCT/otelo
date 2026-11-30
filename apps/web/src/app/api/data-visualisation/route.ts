@@ -15,9 +15,9 @@ export async function GET(request: Request) {
   const source = searchParams.get('source')
   const millesime = searchParams.get('millesime')
 
-  const millesimeParam = millesime ? `&millesime=${millesime}` : ''
+  const millesimeParam = millesime ? `&millesime=${encodeURIComponent(millesime)}` : ''
   const res = await authFetch(
-    `/data-visualisation?epci=${epci}&type=${type}&populationType=${populationType}&source=${source}${millesimeParam}`,
+    `/data-visualisation?${new URLSearchParams({ epci: epci ?? '', type: type ?? '', populationType: populationType ?? '', source: source ?? '' })}${millesimeParam}`,
   )
 
   if (!res.ok) {

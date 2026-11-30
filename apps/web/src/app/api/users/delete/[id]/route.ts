@@ -9,7 +9,7 @@ export async function DELETE(_: Request, { params }: IdRouteParams) {
 
   const { id } = await params
 
-  const res = await authFetch(`/users/${id}`, {
+  const res = await authFetch(`/users/${encodeURIComponent(id)}`, {
     method: 'DELETE',
   })
 

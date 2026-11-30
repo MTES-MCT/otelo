@@ -9,7 +9,7 @@ export async function GET(_request: Request, { params }: IdRouteParams) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const res = await authFetch(`/simulations/${id}/results`, { method: 'GET' })
+  const res = await authFetch(`/simulations/${encodeURIComponent(id)}/results`, { method: 'GET' })
 
   if (!res.ok) {
     return NextResponse.json({ error: 'Failed to compute simulation results' }, { status: res.status })

@@ -10,7 +10,7 @@ export async function PATCH(request: Request, { params }: Params) {
   if (denied) return denied
 
   const body = await request.json()
-  const res = await authFetch(`/admin/consumers/${id}`, {
+  const res = await authFetch(`/admin/consumers/${encodeURIComponent(id)}`, {
     body: JSON.stringify(body),
     method: 'PATCH',
   })
@@ -27,7 +27,7 @@ export async function DELETE(_: Request, { params }: Params) {
   const denied = await requireAdmin()
   if (denied) return denied
 
-  const res = await authFetch(`/admin/consumers/${id}`, {
+  const res = await authFetch(`/admin/consumers/${encodeURIComponent(id)}`, {
     method: 'DELETE',
   })
 

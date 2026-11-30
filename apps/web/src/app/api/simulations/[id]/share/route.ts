@@ -9,7 +9,7 @@ export async function GET(_: Request, { params }: IdRouteParams) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const res = await authFetch(`/simulations/${id}/share`)
+  const res = await authFetch(`/simulations/${encodeURIComponent(id)}/share`)
 
   if (!res.ok) {
     return NextResponse.json({ error: 'Failed to fetch share status' }, { status: res.status })
@@ -26,7 +26,7 @@ export async function POST(_: Request, { params }: IdRouteParams) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const res = await authFetch(`/simulations/${id}/share/toggle`, { method: 'POST' })
+  const res = await authFetch(`/simulations/${encodeURIComponent(id)}/share/toggle`, { method: 'POST' })
 
   if (!res.ok) {
     return NextResponse.json({ error: 'Failed to toggle share' }, { status: res.status })

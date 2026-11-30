@@ -11,7 +11,7 @@ export async function POST(request: Request, { params }: IdRouteParams) {
 
   const body = await request.json()
 
-  const res = await authFetch(`/simulations/${id}/actualize`, {
+  const res = await authFetch(`/simulations/${encodeURIComponent(id)}/actualize`, {
     body: JSON.stringify(body),
     method: 'POST',
   })
