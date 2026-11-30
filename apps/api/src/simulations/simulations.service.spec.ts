@@ -418,6 +418,25 @@ describe('SimulationsService', () => {
       const result = await service.hasUserAccessTo('simulation-1', 'user-1')
       expect(result).toBe(false)
     })
+
+    it('should ignore deleted simulations', async () => {
+      mockPrismaService.simulation.findFirst = jest.fn().mockResolvedValue(null)
+      await service.hasUserAccessTo('simulation-1', 'user-1')
+      expect(mockPrismaService.simulation.findFirst).toHaveBeenCalledWith({
+        where: { id: 'simulation-1', userId: 'user-1', deleted: null },
+      })
+    })
+  })
+
+  describe('hasUserAccessToAll', () => {
+    it('should not count deleted simulations', async () => {
+      mockPrismaService.simulation.count = jest.fn().mockResolvedValue(1)
+      const result = await service.hasUserAccessToAll(['simulation-1', 'simulation-supprimee'], 'user-1')
+      expect(result).toBe(false)
+      expect(mockPrismaService.simulation.count).toHaveBeenCalledWith({
+        where: { id: { in: ['simulation-1', 'simulation-supprimee'] }, userId: 'user-1', deleted: null },
+      })
+    })
   })
 
   describe('delete', () => {

@@ -48,15 +48,19 @@ export class SimulationsService {
     private readonly simulationChangesService: SimulationChangesService,
   ) {}
 
+  /**
+   * Une simulation supprimée n'est plus accessible : le contrôle d'accès la refuse (403) plutôt que
+   * de laisser `get`, qui l'exclut, échouer ensuite en erreur 500.
+   */
   async hasUserAccessTo(id: string, userId: string): Promise<boolean> {
     return !!(await this.prismaService.simulation.findFirst({
-      where: { id, userId },
+      where: { id, userId, deleted: null },
     }))
   }
 
   async hasUserAccessToAll(ids: string[], userId: string): Promise<boolean> {
     const count = await this.prismaService.simulation.count({
-      where: { id: { in: ids }, userId },
+      where: { id: { in: ids }, userId, deleted: null },
     })
     return count === ids.length
   }
