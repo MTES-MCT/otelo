@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common'
+import { Injectable } from '@nestjs/common'
 import { buildEstimationBreakdown, EstimationBreakdownInput } from '@otelo/shared'
 import { createHash, randomBytes } from 'crypto'
 import { writeFileSync } from 'fs'
@@ -6,7 +6,6 @@ import { AccommodationRatesService } from '~/accommodation-rates/accommodation-r
 import { TAmfAnswers } from '~/amf/amf.schemas'
 import { AmfService } from '~/amf/amf.service'
 import { TAnnualContributions } from '~/amf/amf-result'
-import { CoefficientCalculationService } from '~/calculation/coefficient-calculation/coefficient-calculation.service'
 import { NeedsCalculationService } from '~/calculation/needs-calculation/needs-calculation.service'
 import { DataPackVersionsService } from '~/data-pack-versions/data-pack-versions.service'
 import { PrismaService } from '~/db/prisma.service'
@@ -108,9 +107,9 @@ const format = (value: number) => value.toFixed(1).padStart(9)
  * qu'une simulation Otelo classique paramétrée à l'identique et calculée comme sur la page de résultats.
  *
  * - Côté AMF : `AmfService.estimate`, le code même de `POST /amf/simulations` (variante basse enregistrée, haute en
- *   mémoire), dans le contexte de calcul de l'API externe (coefficient 1).
+ *   mémoire).
  * - Côté référence : deux simulations ordinaires (basse et haute) construites à partir de `RULES`, recalculées dans
- *   le contexte de la page de résultats (coefficient tiré de l'horizon de résorption), puis décomposées par
+ *   le moteur (contexte tiré du scénario, comme partout), puis décomposées par
  *   `buildEstimationBreakdown`, comme la carte d'estimation.
  *
  * Toutes les simulations sont rattachées à un consommateur d'API créé pour l'occasion, supprimé à la fin : la
@@ -124,10 +123,8 @@ export class AmfParityCommand {
     private readonly externalService: ExternalService,
     private readonly simulationsService: SimulationsService,
     private readonly needsCalculationService: NeedsCalculationService,
-    private readonly coefficientCalculationService: CoefficientCalculationService,
     private readonly accommodationRates: AccommodationRatesService,
     private readonly dataPackVersions: DataPackVersionsService,
-    @Inject('CalculationContext') private readonly calculationContext: { coefficient: number; baseYear: number; millesime: string },
   ) {}
 
   async execute(options: TAmfParityOptions): Promise<boolean> {
@@ -223,8 +220,6 @@ export class AmfParityCommand {
   private async runCase(consumerId: string, testCase: TCase, millesime: string, tolerance: number): Promise<TCaseOutcome> {
     const baseYear = Number(millesime)
 
-    // Contexte de `POST /amf/simulations` : pas de simulation dans l'URL, coefficient 1.
-    Object.assign(this.calculationContext, { coefficient: 1, baseYear, millesime })
     const { contributions: amf } = await this.amfService.estimate(consumerId, testCase.answers)
 
     const rates = (await this.accommodationRates.getAccommodationRates(testCase.epciCode, millesime))[testCase.epciCode]
@@ -232,15 +227,6 @@ export class AmfParityCommand {
     for (const [index, variant] of VARIANTS.entries()) {
       const { id } = await this.externalService.createSimulation(consumerId, this.referenceBody(testCase, rates, millesime, variant, index))
       const simulation = await this.simulationsService.get(id)
-      // Contexte de la page de résultats : celui que `NeedsCalculationModule` construit à partir de la simulation.
-      Object.assign(this.calculationContext, {
-        coefficient: this.coefficientCalculationService.calculateCoefficient(
-          simulation.scenario.b1_horizon_resorption,
-          simulation.scenario.projection,
-        ),
-        baseYear: Number(simulation.scenario.millesime),
-        millesime: simulation.scenario.millesime,
-      })
       const results = await this.needsCalculationService.calculate(simulation)
       reference[variant] = this.referenceContributions(results, testCase, baseYear)
     }

@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common'
 import { CoefficientConfig } from '~/calculation/coefficient-calculation/coefficient.config'
+import { resorptionCoefficient } from '~/calculation/needs-calculation/calculation-context'
 
 @Injectable()
 export class CoefficientCalculationService {
@@ -9,7 +10,7 @@ export class CoefficientCalculationService {
   ) {}
 
   calculateCoefficient(horizonResorption: number, projectionPeriod: number = 6): number {
-    return projectionPeriod < horizonResorption ? projectionPeriod / horizonResorption : 1
+    return resorptionCoefficient(horizonResorption, projectionPeriod)
   }
 
   calculateRenewalRate(currentRate: number, additionalRate: number, projectionPeriod: number, regionCode: string): number {
