@@ -57,6 +57,7 @@ describe('SimulationsService', () => {
         b1_horizon_resorption: 10,
         b11_part_etablissement: 0.5,
         millesime: '2022',
+        demographicEvolutionOmphaleCustom: [],
         epciScenarios: [
           {
             epciCode: 'EPCI001',
@@ -131,6 +132,32 @@ describe('SimulationsService', () => {
           }),
         }),
       )
+    })
+
+    it('should copy the imported demographic projections onto the cloned scenario', async () => {
+      const customData = [{ year: 2030, value: 1200 }]
+      mockPrismaService.simulation.findUniqueOrThrow = jest.fn().mockResolvedValue({
+        ...mockOriginalSimulation,
+        scenario: {
+          ...mockOriginalSimulation.scenario,
+          demographicEvolutionOmphaleCustom: [
+            { id: 'custom-1', epciCode: 'EPCI001', data: customData, scenarioId: 'scenario-789', userId },
+          ],
+        },
+      })
+      mockScenariosService.create = jest.fn().mockResolvedValue(mockClonedScenario)
+      mockPrismaService.simulation.create = jest.fn().mockResolvedValue(mockClonedSimulation)
+
+      await service.clone(userId, originalId, cloneData)
+
+      expect(mockScenariosService.create).toHaveBeenCalledWith(
+        userId,
+        expect.not.objectContaining({ demographicEvolutionOmphaleCustom: expect.anything() }),
+        mockOriginalSimulation.scenario.millesime,
+      )
+      expect(mockPrismaService.demographicEvolutionOmphaleCustom.createMany).toHaveBeenCalledWith({
+        data: [{ data: customData, epciCode: 'EPCI001', scenarioId: mockClonedScenario.id, userId }],
+      })
     })
 
     it('should throw error when original simulation is not found', async () => {

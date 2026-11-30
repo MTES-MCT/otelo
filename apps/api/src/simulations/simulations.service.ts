@@ -258,7 +258,7 @@ export class SimulationsService {
   async clone(userId: string, originalId: string, data: TCloneSimulationDto, role?: Role): Promise<Simulation> {
     const originalSimulation = await this.prismaService.simulation.findUniqueOrThrow({
       include: {
-        scenario: { include: { epciScenarios: true } },
+        scenario: { include: { epciScenarios: true, demographicEvolutionOmphaleCustom: true } },
         epcis: { select: { code: true } },
       },
       where: { id: originalId, userId },
@@ -269,7 +269,13 @@ export class SimulationsService {
       role,
     )
 
-    const { userId: _, id, millesime: originalMillesime, ...scenarioData } = originalSimulation.scenario
+    const {
+      userId: _,
+      id,
+      millesime: originalMillesime,
+      demographicEvolutionOmphaleCustom: customProjections,
+      ...scenarioData
+    } = originalSimulation.scenario
 
     const clonedScenario = await this.scenariosService.create(
       userId,
@@ -290,6 +296,19 @@ export class SimulationsService {
       },
       originalMillesime,
     )
+
+    // Les projections démographiques importées sont rattachées au scénario : sans copie, la
+    // simulation dupliquée retombe silencieusement sur les projections Omphale.
+    if (customProjections.length > 0) {
+      await this.prismaService.demographicEvolutionOmphaleCustom.createMany({
+        data: customProjections.map(({ epciCode, data }) => ({
+          data,
+          epciCode,
+          scenarioId: clonedScenario.id,
+          userId,
+        })),
+      })
+    }
 
     const cloned = await this.prismaService.simulation.create({
       data: {
