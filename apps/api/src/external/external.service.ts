@@ -27,42 +27,45 @@ export class ExternalService {
       ...epciScenario,
     }))
 
-    const scenario = await this.prisma.scenario.create({
-      data: {
-        ...scenarioFields,
-        ...(millesime && { dataPackVersion: { connect: { millesime } } }),
-        epciScenarios: {
-          createMany: { data: epciScenariosData },
-        },
-        apiConsumer: { connect: { id: apiConsumerId } },
-      },
-    })
-
-    let epciGroupId: string | undefined
-
-    if (data.epciGroupName) {
-      const epciGroup = await this.prisma.epciGroup.create({
+    // Scénario, groupe et simulation sont écrits ensemble : un échec ne laisse ni scénario ni groupe orphelin.
+    const simulation = await this.prisma.$transaction(async (tx) => {
+      const scenario = await tx.scenario.create({
         data: {
-          name: data.epciGroupName,
-          apiConsumerId,
-          epciGroupEpcis: {
-            create: data.epci.map((e) => ({ epciCode: e.code })),
+          ...scenarioFields,
+          ...(millesime && { dataPackVersion: { connect: { millesime } } }),
+          epciScenarios: {
+            createMany: { data: epciScenariosData },
           },
+          apiConsumer: { connect: { id: apiConsumerId } },
         },
       })
-      epciGroupId = epciGroup.id
-    }
 
-    const simulation = await this.prisma.simulation.create({
-      data: {
-        name: data.name,
-        epcis: {
-          connect: data.epci.map((e) => ({ code: e.code })),
+      let epciGroupId: string | undefined
+
+      if (data.epciGroupName) {
+        const epciGroup = await tx.epciGroup.create({
+          data: {
+            name: data.epciGroupName,
+            apiConsumerId,
+            epciGroupEpcis: {
+              create: data.epci.map((e) => ({ epciCode: e.code })),
+            },
+          },
+        })
+        epciGroupId = epciGroup.id
+      }
+
+      return tx.simulation.create({
+        data: {
+          name: data.name,
+          epcis: {
+            connect: data.epci.map((e) => ({ code: e.code })),
+          },
+          scenario: { connect: { id: scenario.id } },
+          apiConsumer: { connect: { id: apiConsumerId } },
+          ...(epciGroupId && { epciGroup: { connect: { id: epciGroupId } } }),
         },
-        scenario: { connect: { id: scenario.id } },
-        apiConsumer: { connect: { id: apiConsumerId } },
-        ...(epciGroupId && { epciGroup: { connect: { id: epciGroupId } } }),
-      },
+      })
     })
 
     const fullSimulation = await this.simulationsService.get(simulation.id)
