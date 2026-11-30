@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common'
 import { auth } from '~/auth/better-auth'
+import { anonymizeEmail } from '~/common/utils/email-anonymizer'
 import { env } from '~/config/env'
 import { PrismaService } from '~/db/prisma.service'
 import { Prisma, UserType } from '~/generated/prisma/client'
@@ -179,46 +180,62 @@ export class UsersService {
     })
   }
 
+  /**
+   * Crée les comptes d'un import CSV, un par un, et leur envoie le lien de création de mot de passe.
+   *
+   * Une création en échec (contrainte, base indisponible) arrêtait auparavant tout l'import en
+   * erreur 500, sans dire quelles lignes avaient déjà été créées. Chaque ligne est désormais
+   * traitée indépendamment : les adresses en échec sont renvoyées dans `failed`.
+   */
   async importUsersFromCsv(
     rows: Array<{ email: string; referent?: string; name: string; firstname: string; lastname: string; type?: UserType }>,
-  ): Promise<{ created: number; skipped: number }> {
+  ): Promise<{ created: number; skipped: number; failed: string[] }> {
     let created = 0
     let skipped = 0
+    const failed: string[] = []
 
     for (const row of rows) {
-      const existing = await this.prisma.user.findUnique({ where: { email: row.email.toLowerCase().trim() } })
-      if (existing) {
-        skipped++
+      const email = row.email.toLowerCase().trim()
+
+      try {
+        const existing = await this.prisma.user.findUnique({ where: { email } })
+        if (existing) {
+          skipped++
+          continue
+        }
+
+        await this.prisma.user.create({
+          data: {
+            email,
+            name: row.name,
+            firstname: row.firstname,
+            lastname: row.lastname,
+            referent: row.referent || null,
+            type: row.type ?? null,
+            hasAccess: true,
+            emailVerified: true,
+          },
+        })
+      } catch (error) {
+        this.logger.error(`Import CSV : création impossible pour ${anonymizeEmail(email)}`, error)
+        failed.push(email)
         continue
       }
-
-      await this.prisma.user.create({
-        data: {
-          email: row.email.toLowerCase().trim(),
-          name: row.name,
-          firstname: row.firstname,
-          lastname: row.lastname,
-          referent: row.referent || null,
-          type: row.type ?? null,
-          hasAccess: true,
-          emailVerified: true,
-        },
-      })
 
       try {
         await auth.api.requestPasswordReset({
           body: {
-            email: row.email.toLowerCase().trim(),
+            email,
             redirectTo: `${env.CLIENT_BASE_URL}/modification-mot-de-passe`,
           },
         })
       } catch (error) {
-        this.logger.error(`Failed to send import email to ${row.email}`, error)
+        this.logger.error(`Failed to send import email to ${anonymizeEmail(email)}`, error)
       }
 
       created++
     }
 
-    return { created, skipped }
+    return { created, skipped, failed }
   }
 }

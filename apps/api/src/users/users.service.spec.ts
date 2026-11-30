@@ -321,7 +321,7 @@ describe('UsersService', () => {
 
       const result = await service.importUsersFromCsv([makeRow()])
 
-      expect(result).toEqual({ created: 1, skipped: 0 })
+      expect(result).toEqual({ created: 1, skipped: 0, failed: [] })
       expect(prismaService.user.create).toHaveBeenCalledWith({
         data: {
           email: 'new@example.com',
@@ -354,7 +354,7 @@ describe('UsersService', () => {
 
       const result = await service.importUsersFromCsv([makeRow()])
 
-      expect(result).toEqual({ created: 0, skipped: 1 })
+      expect(result).toEqual({ created: 0, skipped: 1, failed: [] })
       expect(prismaService.user.create).not.toHaveBeenCalled()
     })
 
@@ -372,7 +372,7 @@ describe('UsersService', () => {
         makeRow({ email: 'new2@example.com' }),
       ])
 
-      expect(result).toEqual({ created: 2, skipped: 1 })
+      expect(result).toEqual({ created: 2, skipped: 1, failed: [] })
       expect(prismaService.user.create).toHaveBeenCalledTimes(2)
     })
 
@@ -416,10 +416,22 @@ describe('UsersService', () => {
       }
     })
 
-    it('should return { created: 0, skipped: 0 } for empty input', async () => {
+    it('should go on with the next rows when one creation fails, and report it', async () => {
+      prismaService.user.findUnique = jest.fn().mockResolvedValue(null)
+      prismaService.user.create = jest.fn().mockRejectedValueOnce(new Error('contrainte')).mockResolvedValueOnce({ id: 'u-2' })
+
+      const result = await service.importUsersFromCsv([
+        { email: 'KO@example.fr', name: 'A B', firstname: 'A', lastname: 'B' },
+        { email: 'ok@example.fr', name: 'C D', firstname: 'C', lastname: 'D' },
+      ])
+
+      expect(result).toEqual({ created: 1, skipped: 0, failed: ['ko@example.fr'] })
+    })
+
+    it('should return { created: 0, skipped: 0, failed: [] } for empty input', async () => {
       const result = await service.importUsersFromCsv([])
 
-      expect(result).toEqual({ created: 0, skipped: 0 })
+      expect(result).toEqual({ created: 0, skipped: 0, failed: [] })
       expect(prismaService.user.findUnique).not.toHaveBeenCalled()
       expect(prismaService.user.create).not.toHaveBeenCalled()
     })
