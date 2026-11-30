@@ -40,6 +40,20 @@ describe('DemographicEvolutionCustomService.parseUploadedFile', () => {
   })
 })
 
+describe('DemographicEvolutionCustomService.parseUploadedFile — type de fichier', () => {
+  const service = new DemographicEvolutionCustomService({} as PrismaService)
+
+  it('should accept a CSV that Windows labels as an Excel file', async () => {
+    const buffer = Buffer.from('ZONE;SEXE;AGE;MENAGES_2021\nZ1;H;20;100\n')
+
+    await expect(service.parseUploadedFile(buffer, 'application/vnd.ms-excel')).resolves.toEqual([{ year: 2021, value: 100 }])
+  })
+
+  it('should still refuse a non-CSV type', async () => {
+    await expect(service.parseUploadedFile(Buffer.from('x'), 'application/pdf')).rejects.toBeInstanceOf(BadRequestException)
+  })
+})
+
 describe('DemographicEvolutionCustomService.findAndRecalibrate', () => {
   it('should recalibrate on the INSEE reference of the requested millesime only', async () => {
     const queryRaw = jest.fn().mockResolvedValue([])

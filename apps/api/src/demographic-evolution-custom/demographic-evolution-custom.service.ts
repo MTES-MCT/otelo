@@ -1,6 +1,7 @@
 import { BadRequestException, ForbiddenException, Injectable, UnprocessableEntityException } from '@nestjs/common'
 import * as Papa from 'papaparse'
 import { z } from 'zod'
+import { ACCEPTED_CSV_MIMETYPES } from '~/common/utils/csv-upload'
 import { parseDecimal } from '~/common/utils/parse-decimal'
 import { PrismaService } from '~/db/prisma.service'
 import { DemographicEvolutionOmphaleCustom, Prisma } from '~/generated/prisma/client'
@@ -174,7 +175,8 @@ export class DemographicEvolutionCustomService {
   }
 
   async parseUploadedFile(buffer: Buffer, mimetype: string): Promise<DemographicEvolutionOmphaleCustom['data']> {
-    if (!['text/csv', 'application/csv'].includes(mimetype)) {
+    // Même liste que le filtre de l'upload : Windows annonce souvent un .csv en application/vnd.ms-excel.
+    if (!ACCEPTED_CSV_MIMETYPES.includes(mimetype)) {
       throw new BadRequestException('Unsupported file format. Please use CSV or Excel files.')
     }
     const text = buffer.toString('utf-8')
