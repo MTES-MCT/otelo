@@ -11,6 +11,9 @@ import { IS_ROLE_USER, ownerIsNotTeam } from './team'
 /** Nombre de mois de la série d'activité, mois courant compris. */
 const MONTHLY_WINDOW = 24
 
+/** Durée de vie du cache des statistiques publiques. */
+export const PUBLIC_STATISTICS_TTL_MS = 5 * 60 * 1000
+
 /** Types de comptes comptés comme collectivités : hors DDT, agences, bureaux d'études et autres. */
 const LOCAL_AUTHORITY_TYPES = [UserType.EPCI, UserType.Collectivite, UserType.Commune, UserType.SCOTPETR]
 
@@ -65,6 +68,33 @@ export class PublicStatisticsService {
     private readonly prisma: PrismaService,
     private readonly impactStatistics: ImpactStatisticsService,
   ) {}
+
+  private cached: { value: TPublicStatistics; expiresAt: number } | null = null
+  private inFlight: Promise<TPublicStatistics> | null = null
+
+  /**
+   * Statistiques publiques, recalculées au plus toutes les `PUBLIC_STATISTICS_TTL_MS`.
+   *
+   * La route est anonyme et l'API joignable directement : sans cache, chaque appel relançait une
+   * dizaine d'agrégations sur tout l'historique. Les appels simultanés pendant un recalcul
+   * partagent celui-ci ; un échec n'est pas mis en cache.
+   */
+  async getCachedPublicStatistics(): Promise<TPublicStatistics> {
+    if (this.cached && this.cached.expiresAt > Date.now()) {
+      return this.cached.value
+    }
+
+    this.inFlight ??= this.getPublicStatistics()
+      .then((value) => {
+        this.cached = { value, expiresAt: Date.now() + PUBLIC_STATISTICS_TTL_MS }
+        return value
+      })
+      .finally(() => {
+        this.inFlight = null
+      })
+
+    return this.inFlight
+  }
 
   async getPublicStatistics(now: Date = new Date()): Promise<TPublicStatistics> {
     // « Exporté » s'entend d'un PowerPoint, comme la courbe mensuelle des demandes d'export.
