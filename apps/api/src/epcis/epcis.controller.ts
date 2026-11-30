@@ -45,8 +45,12 @@ export class EpcisController {
   @AccessControl({
     roles: [Role.ADMIN, Role.USER],
   })
-  async getContiguousEpcis(@Query('codes') codes: string, @User() { role }: TUser): Promise<Epci[]> {
-    const epciCodes = codes.split(',')
+  async getContiguousEpcis(@Query('codes') codes: string | undefined, @User() { role }: TUser): Promise<Epci[]> {
+    // Même règle que `contours` : sans code, rien à chercher (auparavant, `codes.split` levait une 500).
+    const epciCodes = codes?.split(',').filter(Boolean) ?? []
+    if (epciCodes.length === 0) {
+      return []
+    }
     const contiguous = await this.epcisService.getContiguousEpcis(epciCodes)
     // Pas de voisin francilien à proposer à qui ne pourrait pas l'ajouter à son territoire.
     return role === Role.ADMIN ? contiguous : contiguous.filter((epci) => !isIleDeFranceEpci(epci.code))
