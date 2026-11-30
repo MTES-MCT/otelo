@@ -521,10 +521,12 @@ export const auth = betterAuth({
         defaultValue: false,
         input: false,
       },
+      // Pas de saisie via better-auth (/sign-up, /update-user) : le type se déclare par
+      // PATCH /users/:id, qui le valide et efface la région DREAL en cas de changement.
       type: {
         type: 'string',
         required: false,
-        input: true,
+        input: false,
       },
       role: {
         type: 'string',

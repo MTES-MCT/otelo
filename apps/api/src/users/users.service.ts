@@ -151,11 +151,23 @@ export class UsersService {
     })
   }
 
+  /**
+   * Type d'organisation déclaré par l'utilisateur lui-même.
+   *
+   * Ce type est déclaratif : il ne donne à lui seul aucun droit. L'accès au pilotage d'un compte
+   * DREAL tient à la région que seul un administrateur rattache. Changer de type efface cette
+   * région, pour qu'elle ne survive pas au changement et ne s'applique qu'au type pour lequel
+   * l'administrateur l'a accordée.
+   */
   async updateType(id: string, { type }: TUpdateUserType): Promise<TUser> {
-    return this.prisma.user.update({
-      data: { type },
-      where: { id },
-      select: fieldsWithoutPassword,
+    return this.prisma.$transaction(async (tx) => {
+      const current = await tx.user.findUniqueOrThrow({ where: { id }, select: { type: true } })
+
+      return tx.user.update({
+        data: { type, ...(current.type !== type && { region: null }) },
+        where: { id },
+        select: fieldsWithoutPassword,
+      })
     })
   }
 

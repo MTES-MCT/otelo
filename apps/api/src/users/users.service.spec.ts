@@ -35,6 +35,29 @@ describe('UsersService', () => {
     expect(service).toBeDefined()
   })
 
+  describe('updateType', () => {
+    beforeEach(() => {
+      prismaService.$transaction = jest.fn((callback: (tx: PrismaService) => unknown) => callback(prismaService)) as never
+      prismaService.user.update = jest.fn().mockResolvedValue({})
+    })
+
+    it('efface la région DREAL quand le type change', async () => {
+      prismaService.user.findUniqueOrThrow = jest.fn().mockResolvedValue({ type: 'Collectivite' })
+
+      await service.updateType('user-1', { type: 'DREAL' })
+
+      expect(prismaService.user.update).toHaveBeenCalledWith(expect.objectContaining({ data: { type: 'DREAL', region: null } }))
+    })
+
+    it('conserve la région quand le type ne change pas', async () => {
+      prismaService.user.findUniqueOrThrow = jest.fn().mockResolvedValue({ type: 'DREAL' })
+
+      await service.updateType('user-1', { type: 'DREAL' })
+
+      expect(prismaService.user.update).toHaveBeenCalledWith(expect.objectContaining({ data: { type: 'DREAL' } }))
+    })
+  })
+
   describe('markTutorialCompleted', () => {
     it('ne date que la première fin du didacticiel', async () => {
       prismaService.user.updateMany = jest.fn().mockResolvedValue({ count: 1 })
