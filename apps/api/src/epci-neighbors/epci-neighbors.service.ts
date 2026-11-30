@@ -3,6 +3,12 @@ import { TEpciGeoData, TEpciNeighborsResponse } from '@otelo/shared'
 import { PrismaService } from '~/db/prisma.service'
 import { NeighborCategory } from '~/generated/prisma/client'
 
+/**
+ * Délai maximal d'un appel à geo.api.gouv.fr. Sans lui, un service lent bloquait la requête (un
+ * appel par EPCI voisin, en parallèle) jusqu'au délai du proxy.
+ */
+const GEO_API_TIMEOUT_MS = 5000
+
 @Injectable()
 export class EpciNeighborsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -36,7 +42,9 @@ export class EpciNeighborsService {
 
   private async fetchEpciGeo(code: string): Promise<TEpciGeoData | null> {
     try {
-      const res = await fetch(`https://geo.api.gouv.fr/epcis/${code}?fields=nom,code,centre,contour`)
+      const res = await fetch(`https://geo.api.gouv.fr/epcis/${encodeURIComponent(code)}?fields=nom,code,centre,contour`, {
+        signal: AbortSignal.timeout(GEO_API_TIMEOUT_MS),
+      })
       if (!res.ok) return null
       return res.json()
     } catch {
