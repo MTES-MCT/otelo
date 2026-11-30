@@ -15,11 +15,16 @@ describe('SimulationsService', () => {
   let mockPrismaService: DeepMocked<PrismaService>
   let mockScenariosService: DeepMocked<ScenariosService>
   let mockEpciGroupsService: DeepMocked<EpciGroupsService>
+  let mockAccommodationRatesService: DeepMocked<AccommodationRatesService>
+  let mockSimulationChangesService: DeepMocked<SimulationChangesService>
 
   beforeEach(async () => {
     mockPrismaService = createMock<PrismaService>()
     mockScenariosService = createMock<ScenariosService>()
     mockEpciGroupsService = createMock<EpciGroupsService>()
+    mockAccommodationRatesService = createMock<AccommodationRatesService>()
+    mockSimulationChangesService = createMock<SimulationChangesService>()
+    mockPrismaService.$transaction = jest.fn((callback: (tx: PrismaService) => unknown) => callback(mockPrismaService)) as never
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -27,8 +32,8 @@ describe('SimulationsService', () => {
         { provide: PrismaService, useValue: mockPrismaService },
         { provide: ScenariosService, useValue: mockScenariosService },
         { provide: EpciGroupsService, useValue: mockEpciGroupsService },
-        { provide: AccommodationRatesService, useValue: createMock<AccommodationRatesService>() },
-        { provide: SimulationChangesService, useValue: createMock<SimulationChangesService>() },
+        { provide: AccommodationRatesService, useValue: mockAccommodationRatesService },
+        { provide: SimulationChangesService, useValue: mockSimulationChangesService },
       ],
     }).compile()
 
@@ -119,6 +124,7 @@ describe('SimulationsService', () => {
           epcis: expect.any(Object),
         }),
         mockOriginalSimulation.scenario.millesime,
+        mockPrismaService,
       )
       expect(mockPrismaService.simulation.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -154,6 +160,7 @@ describe('SimulationsService', () => {
         userId,
         expect.not.objectContaining({ demographicEvolutionOmphaleCustom: expect.anything() }),
         mockOriginalSimulation.scenario.millesime,
+        mockPrismaService,
       )
       expect(mockPrismaService.demographicEvolutionOmphaleCustom.createMany).toHaveBeenCalledWith({
         data: [{ data: customData, epciCode: 'EPCI001', scenarioId: mockClonedScenario.id, userId }],
@@ -188,6 +195,7 @@ describe('SimulationsService', () => {
           epcis: {},
         }),
         mockOriginalSimulation.scenario.millesime,
+        mockPrismaService,
       )
     })
 
@@ -196,6 +204,67 @@ describe('SimulationsService', () => {
       mockScenariosService.create = jest.fn().mockRejectedValue(new Error('Scenario creation failed'))
 
       await expect(service.clone(userId, originalId, cloneData)).rejects.toThrow('Scenario creation failed')
+    })
+  })
+
+  describe('actualize', () => {
+    const userId = 'user-123'
+    const rates = {
+      txRs: 0.1,
+      vacancyRate: 0.08,
+      longTermVacancyRate: 0.05,
+      shortTermVacancyRate: 0.03,
+      restructuringRate: 0.01,
+      disappearanceRate: 0.02,
+    }
+    const original = {
+      id: 'sim-1',
+      name: 'Scénario',
+      epciGroupId: null,
+      epcis: [{ code: 'EPCI001' }],
+      scenario: {
+        id: 'scenario-1',
+        millesime: '2021',
+        demographicEvolutionOmphaleCustom: [],
+        epciScenarios: [
+          {
+            epciCode: 'EPCI001',
+            b2_tx_rs: 0.1,
+            b2_tx_vacance: 0.08,
+            b2_tx_vacance_longue: 0.05,
+            b2_tx_vacance_courte: 0.03,
+            b2_tx_disparition: 0.02,
+            b2_tx_restructuration: 0.01,
+            baseEpci: true,
+          },
+        ],
+      },
+    }
+
+    beforeEach(() => {
+      mockPrismaService.simulation.findUniqueOrThrow = jest.fn().mockResolvedValue(original)
+      mockAccommodationRatesService.getAccommodationRates.mockResolvedValue({ EPCI001: rates } as never)
+      mockScenariosService.create = jest.fn().mockResolvedValue({ id: 'scenario-2' })
+      mockPrismaService.simulation.create = jest
+        .fn()
+        .mockResolvedValue({ id: 'sim-2', name: 'Scénario (millésime 2022)', scenarioId: 'scenario-2' })
+    })
+
+    it('should create the clone directly on the target millesime, inside the transaction', async () => {
+      await service.actualize(userId, 'sim-1', '2022')
+
+      expect(mockScenariosService.create).toHaveBeenCalledWith(userId, expect.any(Object), '2022', mockPrismaService)
+      expect(mockPrismaService.ePCIScenario.updateMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { scenarioId: 'scenario-2', epciCode: 'EPCI001' } }),
+      )
+    })
+
+    it('should not record any change when the transaction fails', async () => {
+      mockPrismaService.ePCIScenario.updateMany = jest.fn().mockRejectedValue(new Error('timeout'))
+
+      await expect(service.actualize(userId, 'sim-1', '2022')).rejects.toThrow('timeout')
+
+      expect(mockSimulationChangesService.record).not.toHaveBeenCalled()
     })
   })
 
@@ -245,13 +314,17 @@ describe('SimulationsService', () => {
         }),
       )
 
-      expect(mockEpciGroupsService.create).toHaveBeenCalledWith(userId, {
-        name: 'SCoT du Grand Périgueux',
-        epciCodes: ['200040392'],
-        worksOnPlanningDocument: true,
-        planningDocumentType: 'SCOT',
-        planningDocumentName: null,
-      })
+      expect(mockEpciGroupsService.create).toHaveBeenCalledWith(
+        userId,
+        {
+          name: 'SCoT du Grand Périgueux',
+          epciCodes: ['200040392'],
+          worksOnPlanningDocument: true,
+          planningDocumentType: 'SCOT',
+          planningDocumentName: null,
+        },
+        mockPrismaService,
+      )
     })
 
     it('should mark an existing group with the document the user declared', async () => {
@@ -267,10 +340,15 @@ describe('SimulationsService', () => {
         }),
       )
 
-      expect(mockEpciGroupsService.markWorksOnPlanningDocument).toHaveBeenCalledWith('group-1', userId, {
-        planningDocumentType: 'PLH_PLUI',
-        planningDocumentName: 'PLUiH — CA Seine-Eure',
-      })
+      expect(mockEpciGroupsService.markWorksOnPlanningDocument).toHaveBeenCalledWith(
+        'group-1',
+        userId,
+        {
+          planningDocumentType: 'PLH_PLUI',
+          planningDocumentName: 'PLUiH — CA Seine-Eure',
+        },
+        mockPrismaService,
+      )
     })
 
     it.each([[false], [null], [undefined]])('should not downgrade an existing group when the answer is %s', async (answer) => {
@@ -306,10 +384,15 @@ describe('SimulationsService', () => {
         }),
       )
 
-      expect(mockEpciGroupsService.markWorksOnPlanningDocument).toHaveBeenCalledWith('group-1', userId, {
-        planningDocumentType: 'SCOT',
-        planningDocumentName: null,
-      })
+      expect(mockEpciGroupsService.markWorksOnPlanningDocument).toHaveBeenCalledWith(
+        'group-1',
+        userId,
+        {
+          planningDocumentType: 'SCOT',
+          planningDocumentName: null,
+        },
+        mockPrismaService,
+      )
     })
 
     it('should not look up a name when the group is explicitly designated', async () => {

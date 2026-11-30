@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { PrismaService } from '~/db/prisma.service'
+import { Prisma } from '~/generated/prisma/client'
 import { TCreateEpciGroupDto, TEpciGroupWithEpcis, TPlanningDocumentType } from '~/schemas/epci-group'
 
 /** Document désigné par l'utilisateur, à reporter sur le groupe. */
@@ -53,8 +54,13 @@ export class EpciGroupsService {
    * et le nom, eux, suivent la dernière déclaration — l'utilisateur vient de nous la donner — mais ne
    * sont jamais remis à `null` par une simulation qui ne les porte pas.
    */
-  async markWorksOnPlanningDocument(id: string, userId: string, document?: PlanningDocument): Promise<void> {
-    await this.prisma.epciGroup.updateMany({
+  async markWorksOnPlanningDocument(
+    id: string,
+    userId: string,
+    document?: PlanningDocument,
+    db: Prisma.TransactionClient = this.prisma,
+  ): Promise<void> {
+    await db.epciGroup.updateMany({
       where: { id, userId, deleted: null },
       data: {
         worksOnPlanningDocument: true,
@@ -64,10 +70,10 @@ export class EpciGroupsService {
     })
   }
 
-  async create(userId: string, data: TCreateEpciGroupDto): Promise<TEpciGroupWithEpcis> {
+  async create(userId: string, data: TCreateEpciGroupDto, db: Prisma.TransactionClient = this.prisma): Promise<TEpciGroupWithEpcis> {
     const { name, epciCodes, worksOnPlanningDocument, planningDocumentType, planningDocumentName } = data
 
-    return this.prisma.epciGroup.create({
+    return db.epciGroup.create({
       data: {
         name,
         userId,
