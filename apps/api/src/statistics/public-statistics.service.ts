@@ -14,12 +14,26 @@ const MONTHLY_WINDOW = 24
 /** Types de comptes comptés comme collectivités : hors DDT, agences, bureaux d'études et autres. */
 const LOCAL_AUTHORITY_TYPES = [UserType.EPCI, UserType.Collectivite, UserType.Commune, UserType.SCOTPETR]
 
-/** Simulations en cours, hors équipe : ce qui fait le statut `SIMULATED`. */
+/**
+ * Consommateur d'API du questionnaire /flash, reconnu à ce qu'il porte des leads AMF.
+ *
+ * Chaque réponse au questionnaire, anonyme, enregistre une vraie simulation : les compter ferait
+ * des statistiques publiques le reflet du trafic de /flash (une boucle sur tous les codes EPCI
+ * suffisait à marquer toute la France comme « simulée »), et non de l'usage d'Otelo.
+ */
+const NOT_QUESTIONNAIRE_CONSUMER = Prisma.sql`NOT EXISTS (
+  SELECT 1 FROM amf_leads amf_lead
+  INNER JOIN simulations amf_simulation ON amf_simulation.id = amf_lead.simulation_id
+  WHERE amf_simulation.api_consumer_id = s.api_consumer_id
+)`
+
+/** Simulations en cours, hors équipe et hors questionnaire /flash : ce qui fait le statut `SIMULATED`. */
 const ACTIVE_SIMULATIONS = Prisma.sql`
   SELECT s.id, s.scenario_id, s.user_id, s.created_at
   FROM simulations s
   WHERE s.deleted IS NULL
     AND ${ownerIsNotTeam('s.user_id', 's.api_consumer_id')}
+    AND ${NOT_QUESTIONNAIRE_CONSUMER}
 `
 
 /** EPCI couverts par un ensemble de simulations exposant `scenario_id`, par `epci_scenarios` comme la page Impact. */
