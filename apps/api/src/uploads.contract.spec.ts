@@ -117,6 +117,20 @@ describe('Import de fichiers (contrat HTTP)', () => {
       expect(service.upsert).not.toHaveBeenCalled()
     })
 
+    /** La validation de ce corps est faite dans le contrôleur, par un `.parse` : sa ZodError donnait une 500. */
+    it('should answer 400, not 500, to a malformed scenario id', async () => {
+      service.parseUploadedFile.mockResolvedValue([{ year: 2030, value: 1000 }] as never)
+
+      const response = await request(app.getHttpServer())
+        .post('/demographic-evolution-custom/upload')
+        .field('epciCode', '200069672')
+        .field('scenarioId', 'pas-un-uuid')
+        .attach('file', Buffer.from('annee;population\n2030;1000\n'), { contentType: 'text/csv', filename: 'projection.csv' })
+
+      expect(response.status).toBe(400)
+      expect(service.upsert).not.toHaveBeenCalled()
+    })
+
     it('should refuse a file without the EPCI it belongs to', async () => {
       const response = await request(app.getHttpServer())
         .post('/demographic-evolution-custom/upload')
