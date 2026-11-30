@@ -61,4 +61,28 @@ describe('ResultsService', () => {
       expect(service.insertResultsHistory).not.toHaveBeenCalled()
     })
   })
+
+  describe('insertResultsHistory', () => {
+    const results = { total: 10, epcisTotals: [{ epciCode: 'a', totalFlux: 4, totalStock: 6 }] } as unknown as TResults
+
+    it('should refresh the last entry when the stored results only differ by key order', async () => {
+      // Ordre de clés rendu par la colonne jsonb, différent de celui de l'objet calculé.
+      const storedJson = { epcisTotals: [{ totalFlux: 4, epciCode: 'a', totalStock: 6 }], total: 10 }
+      prisma.simulationResultsHistory.findFirst.mockResolvedValue({ id: 'h-1', resultsJson: storedJson } as never)
+
+      await service.insertResultsHistory('sim-1', results)
+
+      expect(prisma.simulationResultsHistory.update).toHaveBeenCalledWith(expect.objectContaining({ where: { id: 'h-1' } }))
+      expect(prisma.simulationResultsHistory.create).not.toHaveBeenCalled()
+    })
+
+    it('should create a new entry when the results changed', async () => {
+      prisma.simulationResultsHistory.findFirst.mockResolvedValue({ id: 'h-1', resultsJson: { total: 9, epcisTotals: [] } } as never)
+
+      await service.insertResultsHistory('sim-1', results)
+
+      expect(prisma.simulationResultsHistory.create).toHaveBeenCalled()
+      expect(prisma.simulationResultsHistory.update).not.toHaveBeenCalled()
+    })
+  })
 })

@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { NeedsCalculationService } from '~/calculation/needs-calculation/needs-calculation.service'
+import { canonicalJson } from '~/common/utils/canonical-json'
 import { PrismaService } from '~/db/prisma.service'
 import { TResults } from '~/schemas/results/results'
 import { TGroupedSimulationWithResults, TSimulationWithResults } from '~/schemas/simulations/simulation'
@@ -156,7 +157,7 @@ export class ResultsService {
       select: { id: true, resultsJson: true },
     })
 
-    if (lastEntry && JSON.stringify(lastEntry.resultsJson) === JSON.stringify(results)) {
+    if (lastEntry && canonicalJson(lastEntry.resultsJson) === canonicalJson(results)) {
       await this.prisma.simulationResultsHistory.update({
         where: { id: lastEntry.id },
         data: {
