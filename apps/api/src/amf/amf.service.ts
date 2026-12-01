@@ -11,6 +11,9 @@ import { AMF_HORIZON, buildAmfScenarioVariant, buildAmfSimulationBody, TAmfVaria
 
 type Scenario = 'haute' | 'central' | 'basse'
 
+/** Nombre maximal de contacts partagés par lead, toutes requêtes confondues (le formulaire en propose dix). */
+export const MAX_SHARED_CONTACTS_PER_LEAD = 10
+
 export type TAmfEstimate = {
   simulationId: string
   baseYear: number
@@ -127,16 +130,38 @@ export class AmfService {
     return { leadId: lead.id, result: buildAmfResult(contributions, baseYear) }
   }
 
+  /**
+   * Partage de l'estimation : e-mail du répondant et contacts à qui la transmettre.
+   *
+   * Les contacts sont des adresses de tiers. La route pouvait être rappelée sans limite sur un
+   * même lead, chaque appel ajoutant jusqu'à dix lignes, doublons compris : les adresses déjà
+   * enregistrées pour le lead sont ignorées, et le total est plafonné.
+   */
   async addContacts(leadId: string, body: TAmfShareContactsBody): Promise<void> {
-    const lead = await this.prisma.amfLead.findUnique({ where: { id: leadId }, select: { id: true, email: true } })
+    const lead = await this.prisma.amfLead.findUnique({
+      where: { id: leadId },
+      select: { id: true, email: true, contacts: { select: { email: true } } },
+    })
     if (!lead) throw new NotFoundException(`Lead ${leadId} introuvable`)
-    // L'e-mail se renseigne désormais après les résultats ; un e-mail déjà connu n'est pas écrasé.
+
+    const known = new Set(lead.contacts.map((contact) => contact.email.toLowerCase()))
+    const fresh = body.contacts.filter((contact) => {
+      const email = contact.email.toLowerCase()
+      if (known.has(email)) return false
+      known.add(email)
+      return true
+    })
+
+    if (lead.contacts.length + fresh.length > MAX_SHARED_CONTACTS_PER_LEAD) {
+      throw new BadRequestException(`Une estimation ne peut être partagée qu'avec ${MAX_SHARED_CONTACTS_PER_LEAD} contacts au plus`)
+    }
+
     if (!lead.email) {
       await this.prisma.amfLead.update({ where: { id: leadId }, data: { email: body.email } })
     }
-    if (body.contacts.length > 0) {
+    if (fresh.length > 0) {
       await this.prisma.amfSharedContact.createMany({
-        data: body.contacts.map((contact) => ({ leadId, role: contact.role, email: contact.email })),
+        data: fresh.map((contact) => ({ leadId, role: contact.role, email: contact.email })),
       })
     }
   }

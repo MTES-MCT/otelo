@@ -7,7 +7,7 @@
  * enregistrée. Les deux doivent afficher exactement les mêmes chiffres.
  *
  * Ce script monte l'application complète (`MainModule`) derrière un vrai serveur HTTP, sur la base
- * locale, pour que le `CalculationContext` porté par la requête soit celui de la production. Pour
+ * locale, pour que le chemin de calcul soit celui de la production. Pour
  * chaque cas tiré au hasard (EPCI, millésime, scénario Omphale, horizon, taux modifiés), il :
  *
  *   1. demande l'aperçu de création, avec le payload de `useCreationPreviewPayload` ;

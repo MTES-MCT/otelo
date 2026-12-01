@@ -4,9 +4,10 @@ import { Request } from 'express'
 import { Role } from '~/generated/prisma/enums'
 import { TUser } from '~/schemas/users/user'
 
-interface RequestWithImpersonation extends Request {
+interface RequestWithSession extends Request {
   user: TUser
-  impersonator?: TUser
+  /** Posée par le guard global de better-auth ; `impersonatedBy` n'est renseigné que pendant une impersonation. */
+  session?: { session?: { impersonatedBy?: string | null } } | null
 }
 
 @Injectable()
@@ -22,13 +23,13 @@ export class EpciNeighborsAccessGuard implements CanActivate {
   }
 
   canActivate(context: ExecutionContext): boolean {
-    const request = context.switchToHttp().getRequest<RequestWithImpersonation>()
+    const request = context.switchToHttp().getRequest<RequestWithSession>()
     const user = request.user
-    const impersonator = request.impersonator
 
-    const effectiveUser = impersonator || user
-
-    if (effectiveUser.role === Role.ADMIN) {
+    // Seul un administrateur peut impersonner (plugin admin de better-auth) : l'impersonation vaut
+    // donc l'accès administrateur, comme dans AuthorizationGuard. L'ancien `request.impersonator`
+    // n'était renseigné nulle part, si bien qu'un administrateur impersonnant perdait cet accès.
+    if (user.role === Role.ADMIN || request.session?.session?.impersonatedBy) {
       return true
     }
 

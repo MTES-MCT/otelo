@@ -12,8 +12,8 @@ export async function GET(request: NextRequest) {
   const epcis = url.searchParams.get('epcis')
   const millesime = url.searchParams.get('millesime')
 
-  const millesimeParam = millesime ? `&millesime=${millesime}` : ''
-  const res = await authFetch(`/accommodation-rates?epcis=${epcis}${millesimeParam}`)
+  const millesimeParam = millesime ? `&millesime=${encodeURIComponent(millesime)}` : ''
+  const res = await authFetch(`/accommodation-rates?epcis=${encodeURIComponent(epcis ?? '')}${millesimeParam}`)
   if (!res.ok) {
     return NextResponse.json({ error: 'Failed to fetch accommodation rates by epci' }, { status: res.status })
   }

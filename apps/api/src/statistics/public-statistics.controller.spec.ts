@@ -15,12 +15,12 @@ describe('PublicStatisticsController', () => {
   it('délègue au service et renvoie son résultat', async () => {
     const service = createMock<PublicStatisticsService>()
     const result = { generatedAt: 'x' } as unknown as TPublicStatistics
-    service.getPublicStatistics.mockResolvedValue(result)
+    service.getCachedPublicStatistics.mockResolvedValue(result)
 
     const controller = new PublicStatisticsController(service)
 
     await expect(controller.getPublicStatistics()).resolves.toBe(result)
-    expect(service.getPublicStatistics).toHaveBeenCalledTimes(1)
+    expect(service.getCachedPublicStatistics).toHaveBeenCalledTimes(1)
   })
 
   it('est déclarée anonyme', () => {

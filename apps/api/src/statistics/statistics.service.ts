@@ -496,7 +496,14 @@ export class StatisticsService {
     `
   }
 
-  async getPilotageData(region?: string, department?: string) {
+  /**
+   * Données de l'onglet pilotage.
+   *
+   * `restrictToRegion` (compte DREAL) limite aussi les listes de régions et de départements à la
+   * région demandée : un compte DREAL n'a pas à voir où l'outil est utilisé ailleurs. Un
+   * administrateur garde les listes complètes pour passer d'une région à l'autre.
+   */
+  async getPilotageData(region?: string, department?: string, { restrictToRegion = false }: { restrictToRegion?: boolean } = {}) {
     const regionFilter = region ? Prisma.sql`AND COALESCE(e.region_name, e.region) = ${region}` : Prisma.sql``
     const departmentFilter = department ? Prisma.sql`AND e.department_name = ${department}` : Prisma.sql``
     const locationFilter = Prisma.sql`${regionFilter} ${departmentFilter}`
@@ -609,17 +616,29 @@ export class StatisticsService {
     const totalActiveEpcis = coverage.reduce((sum, r) => sum + r.active_epcis, 0)
     const coverageRate = totalEpcis > 0 ? Math.round((totalActiveEpcis / totalEpcis) * 10000) / 100 : 0
 
+    // Les totaux suivent le même filtre géographique que le reste de l'onglet : sans lui, la tuile
+    // « scénarios exportés » rapportait des chiffres nationaux à une couverture régionale.
+    const inLocation =
+      region || department
+        ? Prisma.sql`AND EXISTS (
+            SELECT 1 FROM epci_scenarios es INNER JOIN epcis e ON e.code = es.epci_code
+            WHERE es.scenario_id = s.scenario_id ${locationFilter}
+          )`
+        : Prisma.sql``
+
     const [[totalScenariosRow], [totalExportsRow]] = await Promise.all([
       this.prisma.$queryRaw<Array<{ count: number }>>`
         SELECT COUNT(DISTINCT s.id)::int AS count
         FROM simulations s
         WHERE s.deleted IS NULL AND ${ownerIsNotTeam('s.user_id', 's.api_consumer_id')}
+        ${inLocation}
       `,
       this.prisma.$queryRaw<Array<{ count: number }>>`
         SELECT COUNT(ex.id)::int AS count
         FROM exports ex
         INNER JOIN simulations s ON s.id = ex.simulation_id
         WHERE s.deleted IS NULL AND ${ownerIsNotTeam('s.user_id', 's.api_consumer_id')}
+        ${inLocation}
       `,
     ])
     const totalScenarios = Number(totalScenariosRow?.count ?? 0)
@@ -633,8 +652,10 @@ export class StatisticsService {
         totalScenarios,
         totalExports,
       },
-      regions: allRegions.map((r) => r.region),
-      departments: allDepartments.map((d) => ({ name: d.department, region: d.region })),
+      regions: allRegions.map((r) => r.region).filter((name) => !restrictToRegion || name === region),
+      departments: allDepartments
+        .map((d) => ({ name: d.department, region: d.region }))
+        .filter((d) => !restrictToRegion || d.region === region),
       actorsByRegion: actorsByRegion.map((r) => ({
         region: r.region,
         actorType: r.actor_type,

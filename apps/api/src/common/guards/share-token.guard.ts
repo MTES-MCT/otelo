@@ -27,8 +27,6 @@ export class ShareTokenGuard implements CanActivate {
     }
 
     request.shareSimulationId = shareLink.simulationId
-    // Expose simulationId in params so REQUEST-scoped CalculationContext can read it
-    request.params.simulationId = shareLink.simulationId
 
     return true
   }

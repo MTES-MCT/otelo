@@ -15,6 +15,6 @@ export class PublicStatisticsController {
   @Get('/public')
   @Header('Cache-Control', 'public, max-age=3600')
   async getPublicStatistics() {
-    return this.publicStatisticsService.getPublicStatistics()
+    return this.publicStatisticsService.getCachedPublicStatistics()
   }
 }

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common'
 import { TFlowRequirementChartData } from '@otelo/shared'
 import { FlowRequirementService } from '~/calculation/needs-calculation/besoins-flux/flow-requirement.service'
+import { calculationContextFor, runWithCalculationContext } from '~/calculation/needs-calculation/calculation-context'
 import { SitadelService } from '~/calculation/needs-calculation/sitadel/sitadel.service'
 import { TResults } from '~/schemas/results/results'
 import { TSimulationWithEpciAndScenario } from '~/schemas/simulations/simulation'
@@ -14,7 +15,17 @@ export class NeedsCalculationService {
     private readonly sitadelService: SitadelService,
   ) {}
 
-  async calculate(simulation: TSimulationWithEpciAndScenario): Promise<TResults> {
+  /**
+   * Calcule les besoins d'une simulation.
+   *
+   * Le millésime, l'année de base et le coefficient viennent du scénario de la simulation, et de
+   * lui seul : ni la route HTTP, ni un autre calcul mené dans la même requête n'interviennent.
+   */
+  calculate(simulation: TSimulationWithEpciAndScenario): Promise<TResults> {
+    return runWithCalculationContext(calculationContextFor(simulation.scenario), () => this.compute(simulation))
+  }
+
+  private async compute(simulation: TSimulationWithEpciAndScenario): Promise<TResults> {
     const stockRequirementsNeeds = await this.stockRequirementsService.calculateStock(simulation)
     const flowRequirement = await this.flowRequirementService.calculate(simulation, stockRequirementsNeeds)
     const { noAccomodation, hosted, financialInadequation, physicalInadequation, badQuality } = stockRequirementsNeeds

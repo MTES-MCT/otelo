@@ -1,6 +1,7 @@
 import { INestApplication, ModuleMetadata } from '@nestjs/common'
-import { APP_PIPE } from '@nestjs/core'
+import { APP_FILTER, APP_PIPE } from '@nestjs/core'
 import { Test, TestingModuleBuilder } from '@nestjs/testing'
+import { InputErrorsFilter } from '~/common/filters/input-errors.filter'
 import { createValidationPipe } from '~/common/validation/standard-schema'
 
 export type HttpTestAppOptions = {
@@ -11,7 +12,7 @@ export type HttpTestAppOptions = {
 }
 
 /**
- * Monte un contrôleur derrière un vrai serveur HTTP, avec le pipe de validation global.
+ * Monte un contrôleur derrière un vrai serveur HTTP, avec le pipe de validation et le filtre d'erreurs globaux.
  *
  * Instancier le contrôleur directement ne validerait rien : le pipe se déclenche sur les
  * métadonnées du paramètre, que seule la traversée du pipeline Nest fournit. Aucune garde
@@ -24,7 +25,11 @@ export async function createHttpTestApp(
 ): Promise<INestApplication> {
   const builder = Test.createTestingModule({
     ...metadata,
-    providers: [...(metadata.providers ?? []), { provide: APP_PIPE, useFactory: createValidationPipe }],
+    providers: [
+      ...(metadata.providers ?? []),
+      { provide: APP_PIPE, useFactory: createValidationPipe },
+      { provide: APP_FILTER, useClass: InputErrorsFilter },
+    ],
   })
   const moduleRef = await (options.configure ? options.configure(builder) : builder).compile()
 

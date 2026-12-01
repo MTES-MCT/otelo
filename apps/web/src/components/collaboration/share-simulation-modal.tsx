@@ -52,7 +52,9 @@ export function ShareSimulationModal({ simulationId, simulationName }: ShareSimu
 
       <modalActions.Component title={`Partager "${simulationName}"`} concealingBackdrop>
         <p className="fr-text--sm fr-mb-2w">
-          Activez le partage pour générer un lien permettant à toute personne d'accéder aux résultats en lecture seule.
+          Activez le partage pour générer un lien permettant à toute personne d'accéder aux résultats en lecture seule. Si ce scénario fait
+          partie d'un dossier d'études, le lien donne aussi accès à tous les scénarios du dossier, y compris ceux que vous y ajouterez
+          ensuite (duplication, actualisation).
         </p>
 
         {isLoading ? (

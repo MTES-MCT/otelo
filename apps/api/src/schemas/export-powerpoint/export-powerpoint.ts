@@ -280,6 +280,16 @@ export const ZRequestPowerpointDto = z.object({
 })
 
 export const ZRequestPowerpoint = ZRequestPowerpointDto.superRefine((data, ctx) => {
+  // Seules les simulations sélectionnées font l'objet du contrôle de propriété : un scénario
+  // privilégié hors sélection permettait d'injecter la simulation d'un autre utilisateur.
+  if (!data.selectedSimulations.includes(data.privilegedSimulation)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'Le scénario privilégié doit faire partie des simulations sélectionnées',
+      path: ['privilegedSimulation'],
+    })
+  }
+
   const startYear = parseInt(data.periodStart)
   const endYear = parseInt(data.periodEnd)
 

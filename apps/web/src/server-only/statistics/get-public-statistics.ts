@@ -1,4 +1,5 @@
 import { type TPublicStatistics, ZPublicStatistics } from '@otelo/shared'
+import { resolveApiBaseUrl } from '~/lib/auth/server'
 
 /** Valide la réponse de l'API ; `null` si elle ne respecte pas le schéma. */
 export function toPublicStatisticsOrNull(payload: unknown): TPublicStatistics | null {
@@ -13,7 +14,8 @@ export function toPublicStatisticsOrNull(payload: unknown): TPublicStatistics | 
  */
 export async function getPublicStatistics(): Promise<TPublicStatistics | null> {
   try {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_AUTH_API_URL}/api/statistics/public`, {
+    // Pas d'`unauthFetch` ici : il lit les en-têtes de la requête, ce qui empêcherait la mise en cache.
+    const res = await fetch(`${resolveApiBaseUrl()}/statistics/public`, {
       next: { revalidate: 3600, tags: ['public-statistics'] },
       signal: AbortSignal.timeout(5000),
     })

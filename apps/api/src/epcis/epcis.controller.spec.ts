@@ -24,4 +24,11 @@ describe('EpcisController', () => {
   it('should be defined', () => {
     expect(controller).toBeDefined()
   })
+
+  describe('getContiguousEpcis', () => {
+    it('should answer an empty list instead of failing when no code is given', async () => {
+      await expect(controller.getContiguousEpcis(undefined, { role: 'USER' } as never)).resolves.toEqual([])
+      expect(epcisService.getContiguousEpcis).not.toHaveBeenCalled()
+    })
+  })
 })

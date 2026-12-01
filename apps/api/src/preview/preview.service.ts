@@ -1,6 +1,4 @@
-import { ForbiddenException, Inject, Injectable } from '@nestjs/common'
-import { CoefficientCalculationService } from '~/calculation/coefficient-calculation/coefficient-calculation.service'
-import { CalculationContext } from '~/calculation/needs-calculation/base-calculator'
+import { ForbiddenException, Injectable } from '@nestjs/common'
 import { NeedsCalculationService } from '~/calculation/needs-calculation/needs-calculation.service'
 import { PrismaService } from '~/db/prisma.service'
 import { B11Etablissement, B15Surocc } from '~/generated/prisma/client'
@@ -60,8 +58,6 @@ export class PreviewService {
     private readonly prisma: PrismaService,
     private readonly simulationsService: SimulationsService,
     private readonly needsCalculationService: NeedsCalculationService,
-    private readonly coefficientCalculationService: CoefficientCalculationService,
-    @Inject('CalculationContext') private readonly context: CalculationContext,
   ) {}
 
   async calculate(dto: TPreviewSimulationDto, userId: string): Promise<TResults> {
@@ -132,19 +128,7 @@ export class PreviewService {
       scenario: mergedScenario,
     }
 
-    /**
-     * Le contexte de calcul est construit par requête à partir de la simulation désignée dans l'URL :
-     * le pack de données actif en création, la simulation *enregistrée* en modification. Ni l'un ni
-     * l'autre n'est le scénario prévisualisé. On l'aligne donc sur celui-ci, avec la même règle que
-     * pour la page de résultats — sans quoi millésime, année de base et coefficient de résorption
-     * divergent, et l'aperçu avec eux.
-     */
-    Object.assign(this.context, {
-      coefficient: this.coefficientCalculationService.calculateCoefficient(mergedScenario.b1_horizon_resorption, mergedScenario.projection),
-      baseYear: Number(mergedScenario.millesime),
-      millesime: mergedScenario.millesime,
-    })
-
+    // Le contexte de calcul (millésime, année de base, coefficient) est déduit de `mergedScenario` par le moteur.
     return this.needsCalculationService.calculate(simulation)
   }
 }
