@@ -11,7 +11,7 @@ export async function GET(_: NextRequest, { params }: IdRouteParams) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const response = await authFetch(`/demographic-evolution-custom/${id}`, {
+    const response = await authFetch(`/demographic-evolution-custom/${encodeURIComponent(id)}`, {
       method: 'GET',
     })
 
@@ -37,7 +37,7 @@ export async function DELETE(_: NextRequest, { params }: IdRouteParams) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const response = await authFetch(`/demographic-evolution-custom/${id}`, {
+    const response = await authFetch(`/demographic-evolution-custom/${encodeURIComponent(id)}`, {
       method: 'DELETE',
     })
 

@@ -127,7 +127,9 @@ export class StatisticsController {
   @AccessControl({ roles: [Role.ADMIN], userTypes: [UserType.DREAL] })
   @Get('/pilotage')
   async getPilotageData(@User() user: TUser, @Query('region') region?: string, @Query('department') department?: string) {
-    return this.statisticsService.getPilotageData(this.resolveRegion(user, region), department)
+    return this.statisticsService.getPilotageData(this.resolveRegion(user, region), department, {
+      restrictToRegion: user.role !== Role.ADMIN,
+    })
   }
 
   @AccessControl({ roles: [Role.ADMIN], userTypes: [UserType.DREAL] })

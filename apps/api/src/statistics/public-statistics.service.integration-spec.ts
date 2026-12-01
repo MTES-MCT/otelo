@@ -229,6 +229,21 @@ describe('PublicStatisticsService (intégration)', () => {
     expect(s.targetReductions.every((row) => row.scenarios === 0)).toBe(true)
   })
 
+  it('questionnaire /flash : aucune simulation de son consommateur n’est comptée', async () => {
+    const consumer = await createApiConsumer(prisma)
+    const answered = await createSimulation(prisma, { apiConsumerId: consumer.id, name: 'Réponse /flash', epciCodes: [GRAND_CHALON.code] })
+    // Une simulation du même consommateur sans lead (lead non écrit après une erreur) reste exclue.
+    await createSimulation(prisma, { apiConsumerId: consumer.id, name: 'Réponse /flash sans lead', epciCodes: [AUTUNOIS.code] })
+    await prisma.amfLead.create({ data: { epciCode: GRAND_CHALON.code, simulationId: answered.id, answers: {} } })
+    await prisma.simulation.updateMany({ where: { apiConsumerId: consumer.id }, data: { createdAt: NOW } })
+
+    const s = await service.getPublicStatistics(NOW)
+
+    expect(s.epcis).toEqual([])
+    expect(s.keyFigures).toMatchObject({ epcisWithSimulation: 0 })
+    expect(s.monthly.every((row) => row.simulations === 0 && row.activeEpcis === 0)).toBe(true)
+  })
+
   it('clé d’API non exclue : son usage reste compté', async () => {
     const consumer = await createApiConsumer(prisma)
     const sim = await createSimulation(prisma, { apiConsumerId: consumer.id, name: 'Usage via l’API' })

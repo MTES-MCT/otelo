@@ -9,11 +9,11 @@ import { NoAccomodationService } from '~/calculation/needs-calculation/besoins-s
 import { FinancialInadequationService } from '~/calculation/needs-calculation/besoins-stock/inadequation-financiere-b13/financial-inadequation.service'
 import { PhysicalInadequationService } from '~/calculation/needs-calculation/besoins-stock/inadequation-physique-b15/physical-inadequation.service'
 import { BadQualityService } from '~/calculation/needs-calculation/besoins-stock/mauvaise-qualite-b14/bad-quality.service'
+import { scopedCalculationContext } from '~/calculation/needs-calculation/calculation-context'
 import { NeedsCalculationService } from '~/calculation/needs-calculation/needs-calculation.service'
 import { SitadelService } from '~/calculation/needs-calculation/sitadel/sitadel.service'
 import { RatioCalculationModule } from '~/calculation/ratio-calculation/ratio-calculation.module'
 import { DataPackVersionsModule } from '~/data-pack-versions/data-pack-versions.module'
-import { DataPackVersionsService } from '~/data-pack-versions/data-pack-versions.service'
 import { PrismaModule } from '~/db/prisma.module'
 import { DemographicEvolutionCustomService } from '~/demographic-evolution-custom/demographic-evolution-custom.service'
 import { StockRequirementsService } from '~/stock-requirements/stock-requirements.service'
@@ -30,14 +30,7 @@ import { VacancyModule } from '~/vacancy/vacancy.module'
     DataPackVersionsModule,
   ],
   providers: [
-    {
-      provide: 'CalculationContext',
-      useFactory: async (dataPackVersionsService: DataPackVersionsService) => {
-        const activeVersion = await dataPackVersionsService.getActive()
-        return { coefficient: 1, baseYear: Number(activeVersion.millesime), millesime: activeVersion.millesime }
-      },
-      inject: [DataPackVersionsService],
-    },
+    { provide: 'CalculationContext', useValue: scopedCalculationContext },
     NeedsCalculationService,
     NoAccomodationService,
     HostedService,

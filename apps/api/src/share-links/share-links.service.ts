@@ -72,7 +72,7 @@ export class ShareLinksService {
   async getResultsByToken(simulationId: string) {
     void this.recordShareView(simulationId)
 
-    const grouped = await this.resultsService.getGroupedResults(simulationId)
+    const grouped = await this.resultsService.getGroupedResults(simulationId, { persist: false })
 
     return {
       ...grouped,

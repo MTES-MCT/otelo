@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 interface ImportResult {
   created: number
   skipped: number
+  failed: string[]
   validationErrors: Array<{ row: number; error: string }>
   totalRows: number
 }
@@ -36,6 +37,9 @@ export const useImportCsvUsers = () => {
       toast.success(`Import terminé : ${data.created} créé(s), ${data.skipped} ignoré(s)`)
       if (data.validationErrors.length > 0) {
         toast.warning(`${data.validationErrors.length} ligne(s) en erreur`)
+      }
+      if (data.failed.length > 0) {
+        toast.error(`${data.failed.length} compte(s) non créé(s) : ${data.failed.join(', ')}`)
       }
     },
     onError: () => {

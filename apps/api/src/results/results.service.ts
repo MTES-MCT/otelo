@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { NeedsCalculationService } from '~/calculation/needs-calculation/needs-calculation.service'
+import { canonicalJson } from '~/common/utils/canonical-json'
 import { PrismaService } from '~/db/prisma.service'
 import { TResults } from '~/schemas/results/results'
 import { TGroupedSimulationWithResults, TSimulationWithResults } from '~/schemas/simulations/simulation'
@@ -27,7 +28,13 @@ export class ResultsService {
     return { ...simulation, results }
   }
 
-  async getGroupedResults(simulationId: string): Promise<TGroupedSimulationWithResults> {
+  /**
+   * Résultats de la simulation et des autres simulations de son groupe d'EPCI.
+   *
+   * `persist: false` calcule sans rien écrire : c'est le cas des consultations anonymes d'un lien de
+   * partage, qui n'ont pas à réécrire les résultats enregistrés ni à alimenter l'historique.
+   */
+  async getGroupedResults(simulationId: string, { persist = true }: { persist?: boolean } = {}): Promise<TGroupedSimulationWithResults> {
     const { epciGroupId } = await this.prisma.simulation.findUniqueOrThrow({
       where: { id: simulationId },
       select: { epciGroupId: true },
@@ -60,10 +67,12 @@ export class ResultsService {
       const results = await this.needsCalculationService.calculate(simulation)
       const durationMs = Date.now() - startedAt
 
-      await Promise.all([
-        this.upsertSimulationResults(simulation.id, results),
-        this.insertResultsHistory(simulation.id, results, { durationMs, nbEpcis: simulation.epcis.length }),
-      ])
+      if (persist) {
+        await Promise.all([
+          this.upsertSimulationResults(simulation.id, results),
+          this.insertResultsHistory(simulation.id, results, { durationMs, nbEpcis: simulation.epcis.length }),
+        ])
+      }
       simulations[simulation.id] = { ...simulation, results }
     }
 
@@ -148,7 +157,7 @@ export class ResultsService {
       select: { id: true, resultsJson: true },
     })
 
-    if (lastEntry && JSON.stringify(lastEntry.resultsJson) === JSON.stringify(results)) {
+    if (lastEntry && canonicalJson(lastEntry.resultsJson) === canonicalJson(results)) {
       await this.prisma.simulationResultsHistory.update({
         where: { id: lastEntry.id },
         data: {

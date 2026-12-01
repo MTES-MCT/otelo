@@ -8,7 +8,7 @@ import {
 import { PrismaService } from '~/db/prisma.service'
 import { EpciGroupsService } from '~/epci-groups/epci-groups.service'
 import { assertTerritoryAllowed } from '~/epcis/ile-de-france'
-import { Simulation } from '~/generated/prisma/client'
+import { Prisma, Simulation } from '~/generated/prisma/client'
 import { Role } from '~/generated/prisma/enums'
 import { ScenariosService } from '~/scenarios/scenarios.service'
 import { TUpdateSimulationDto } from '~/schemas/scenarios/scenario'
@@ -21,6 +21,13 @@ import {
   TSimulationWithEpciAndScenario,
 } from '~/schemas/simulations/simulation'
 import { computeScenarioDiff, SimulationChangesService } from './simulation-changes.service'
+
+const CLONE_SOURCE_INCLUDE = {
+  scenario: { include: { epciScenarios: true, demographicEvolutionOmphaleCustom: true } },
+  epcis: { select: { code: true } },
+} satisfies Prisma.SimulationInclude
+
+type TCloneSource = Prisma.SimulationGetPayload<{ include: typeof CLONE_SOURCE_INCLUDE }>
 
 interface CachedSimulationResultRow {
   simulationId: string
@@ -41,15 +48,19 @@ export class SimulationsService {
     private readonly simulationChangesService: SimulationChangesService,
   ) {}
 
+  /**
+   * Une simulation supprimée n'est plus accessible : le contrôle d'accès la refuse (403) plutôt que
+   * de laisser `get`, qui l'exclut, échouer ensuite en erreur 500.
+   */
   async hasUserAccessTo(id: string, userId: string): Promise<boolean> {
     return !!(await this.prismaService.simulation.findFirst({
-      where: { id, userId },
+      where: { id, userId, deleted: null },
     }))
   }
 
   async hasUserAccessToAll(ids: string[], userId: string): Promise<boolean> {
     const count = await this.prismaService.simulation.count({
-      where: { id: { in: ids }, userId },
+      where: { id: { in: ids }, userId, deleted: null },
     })
     return count === ids.length
   }
@@ -146,38 +157,51 @@ export class SimulationsService {
       epciGroupId = (await this.epciGroupsService.findByName(userId, data.epciGroupName))?.id
     }
 
-    // Sur un groupe existant — désigné ou retrouvé par son nom — on ne peut qu'ajouter l'information,
-    // jamais la retirer.
-    if (epciGroupId && data.worksOnPlanningDocument === true) {
-      await this.epciGroupsService.markWorksOnPlanningDocument(epciGroupId, userId, {
-        planningDocumentName: data.planningDocumentName,
-        planningDocumentType: data.planningDocumentType,
-      })
-    }
+    // Groupe, scénario et simulation sont écrits ensemble : un échec ne laisse ni scénario ni groupe orphelin.
+    const simulation = await this.prismaService.$transaction(async (tx) => {
+      // Sur un groupe existant — désigné ou retrouvé par son nom — on ne peut qu'ajouter l'information,
+      // jamais la retirer.
+      if (epciGroupId && data.worksOnPlanningDocument === true) {
+        await this.epciGroupsService.markWorksOnPlanningDocument(
+          epciGroupId,
+          userId,
+          {
+            planningDocumentName: data.planningDocumentName,
+            planningDocumentType: data.planningDocumentType,
+          },
+          tx,
+        )
+      }
 
-    const scenario = await this.scenariosService.create(userId, data.scenario, data.millesime)
+      const scenario = await this.scenariosService.create(userId, data.scenario, data.millesime, tx)
 
-    if (data.epciGroupName && !epciGroupId) {
-      const epciGroup = await this.epciGroupsService.create(userId, {
-        name: data.epciGroupName,
-        epciCodes: data.epci.map((epci) => epci.code),
-        worksOnPlanningDocument: data.worksOnPlanningDocument,
-        planningDocumentType: data.planningDocumentType,
-        planningDocumentName: data.planningDocumentName,
-      })
-      epciGroupId = epciGroup.id
-    }
+      let groupId = epciGroupId
+      if (data.epciGroupName && !groupId) {
+        const epciGroup = await this.epciGroupsService.create(
+          userId,
+          {
+            name: data.epciGroupName,
+            epciCodes: data.epci.map((epci) => epci.code),
+            worksOnPlanningDocument: data.worksOnPlanningDocument,
+            planningDocumentType: data.planningDocumentType,
+            planningDocumentName: data.planningDocumentName,
+          },
+          tx,
+        )
+        groupId = epciGroup.id
+      }
 
-    const simulation = await this.prismaService.simulation.create({
-      data: {
-        epcis: {
-          connect: data.epci.map((epci) => ({ code: epci.code })),
+      return tx.simulation.create({
+        data: {
+          epcis: {
+            connect: data.epci.map((epci) => ({ code: epci.code })),
+          },
+          name: data.name,
+          scenario: { connect: { id: scenario.id } },
+          user: { connect: { id: userId } },
+          ...(groupId && { epciGroup: { connect: { id: groupId } } }),
         },
-        name: data.name,
-        scenario: { connect: { id: scenario.id } },
-        user: { connect: { id: userId } },
-        ...(epciGroupId && { epciGroup: { connect: { id: epciGroupId } } }),
-      },
+      })
     })
 
     await this.simulationChangesService.record({ simulationId: simulation.id, userId, action: 'simulation.created' })
@@ -256,59 +280,16 @@ export class SimulationsService {
   }
 
   async clone(userId: string, originalId: string, data: TCloneSimulationDto, role?: Role): Promise<Simulation> {
-    const originalSimulation = await this.prismaService.simulation.findUniqueOrThrow({
-      include: {
-        scenario: { include: { epciScenarios: true } },
-        epcis: { select: { code: true } },
-      },
-      where: { id: originalId, userId },
-    })
+    const original = await this.findCloneSource(userId, originalId)
 
     assertTerritoryAllowed(
-      originalSimulation.epcis.map((epci) => epci.code),
+      original.epcis.map((epci) => epci.code),
       role,
     )
 
-    const { userId: _, id, millesime: originalMillesime, ...scenarioData } = originalSimulation.scenario
+    const cloned = await this.prismaService.$transaction((tx) => this.cloneWithin(tx, userId, original, data.name))
 
-    const clonedScenario = await this.scenariosService.create(
-      userId,
-      {
-        ...scenarioData,
-        epcis: originalSimulation.scenario.epciScenarios.reduce((acc, epciScenario) => {
-          acc[epciScenario.epciCode] = {
-            b2_tx_rs: epciScenario.b2_tx_rs,
-            b2_tx_vacance: epciScenario.b2_tx_vacance,
-            b2_tx_vacance_longue: epciScenario.b2_tx_vacance_longue,
-            b2_tx_vacance_courte: epciScenario.b2_tx_vacance_courte,
-            b2_tx_disparition: epciScenario.b2_tx_disparition,
-            b2_tx_restructuration: epciScenario.b2_tx_restructuration,
-            baseEpci: epciScenario.baseEpci,
-          }
-          return acc
-        }, {}),
-      },
-      originalMillesime,
-    )
-
-    const cloned = await this.prismaService.simulation.create({
-      data: {
-        name: data.name,
-        epcis: {
-          connect: originalSimulation.epcis.map((epci) => ({ code: epci.code })),
-        },
-        scenario: { connect: { id: clonedScenario.id } },
-        user: { connect: { id: userId } },
-        ...(originalSimulation.epciGroupId && { epciGroup: { connect: { id: originalSimulation.epciGroupId } } }),
-      },
-    })
-
-    await this.simulationChangesService.record({
-      simulationId: cloned.id,
-      userId,
-      action: 'simulation.cloned',
-      changes: [{ field: 'source', label: 'Scénario dupliqué depuis', before: originalSimulation.name, after: cloned.name }],
-    })
+    await this.recordClone(userId, original.name, cloned)
 
     return cloned
   }
@@ -320,6 +301,9 @@ export class SimulationsService {
    * conserve alors les taux de l'ancien millésime, sans que rien ne le signale. Le
    * rapport `actualization` rend cette actualisation partielle visible — auparavant
    * l'opération renvoyait un succès indistinguable d'une actualisation complète.
+   *
+   * Clone, millésime et taux sont écrits dans une même transaction : un échec en cours de route
+   * ne laisse plus un « (millésime X) » portant encore les données de l'ancien millésime.
    */
   async actualize(
     userId: string,
@@ -328,33 +312,14 @@ export class SimulationsService {
     name?: string,
     role?: Role,
   ): Promise<Simulation & { actualization: { total: number; updated: number; skippedEpcis: string[] } }> {
-    const original = await this.prismaService.simulation.findUniqueOrThrow({
-      where: { id: originalId, userId },
-      include: {
-        epcis: { select: { code: true } },
-        scenario: { select: { millesime: true, epciScenarios: true } },
-      },
-    })
-    const cloneName = name || `${original.name} (millésime ${targetMillesime})`
-    const cloned = await this.clone(
-      userId,
-      originalId,
-      {
-        name: cloneName,
-      },
+    const original = await this.findCloneSource(userId, originalId)
+
+    assertTerritoryAllowed(
+      original.epcis.map((epci) => epci.code),
       role,
     )
-    const clonedSimulation = await this.prismaService.simulation.findUniqueOrThrow({
-      where: { id: cloned.id },
-      select: { scenarioId: true },
-    })
 
-    // Update millesime on the cloned scenario
-    await this.prismaService.scenario.update({
-      where: { id: clonedSimulation.scenarioId },
-      data: { millesime: targetMillesime },
-    })
-
+    const cloneName = name || `${original.name} (millésime ${targetMillesime})`
     const epciCodes = original.epcis.map((e) => e.code)
 
     // Fetch raw rates for both the original and target millesimes
@@ -364,23 +329,22 @@ export class SimulationsService {
     ])
 
     const skippedEpcis: string[] = []
+    const ratio = (stored: number, raw: number) => (raw > 0 ? stored / raw : 1)
 
-    // Update each epciScenario with fresh rates, preserving user-applied reduction ratios
-    await Promise.all(
-      epciCodes.map((epciCode) => {
-        const fresh = freshRates[epciCode]
-        const originalRaw = originalRawRates[epciCode]
-        const originalEpci = original.scenario.epciScenarios.find((e) => e.epciCode === epciCode)
+    // Fresh rates for each epciScenario, preserving user-applied reduction ratios
+    const rateUpdates = epciCodes.flatMap((epciCode) => {
+      const fresh = freshRates[epciCode]
+      const originalRaw = originalRawRates[epciCode]
+      const originalEpci = original.scenario.epciScenarios.find((e) => e.epciCode === epciCode)
 
-        if (!fresh || !originalRaw || !originalEpci) {
-          skippedEpcis.push(epciCode)
-          return Promise.resolve()
-        }
+      if (!fresh || !originalRaw || !originalEpci) {
+        skippedEpcis.push(epciCode)
+        return []
+      }
 
-        const ratio = (stored: number, raw: number) => (raw > 0 ? stored / raw : 1)
-
-        return this.prismaService.ePCIScenario.updateMany({
-          where: { scenarioId: clonedSimulation.scenarioId, epciCode },
+      return [
+        {
+          epciCode,
           data: {
             b2_tx_rs: fresh.txRs * ratio(originalEpci.b2_tx_rs, originalRaw.txRs),
             b2_tx_vacance: fresh.vacancyRate * ratio(originalEpci.b2_tx_vacance, originalRaw.vacancyRate),
@@ -389,10 +353,21 @@ export class SimulationsService {
             b2_tx_restructuration: fresh.restructuringRate * ratio(originalEpci.b2_tx_restructuration, originalRaw.restructuringRate),
             b2_tx_disparition: fresh.disappearanceRate * ratio(originalEpci.b2_tx_disparition, originalRaw.disappearanceRate),
           },
-        })
-      }),
-    )
+        },
+      ]
+    })
 
+    const cloned = await this.prismaService.$transaction(async (tx) => {
+      const simulation = await this.cloneWithin(tx, userId, original, cloneName, targetMillesime)
+
+      for (const { epciCode, data } of rateUpdates) {
+        await tx.ePCIScenario.updateMany({ where: { scenarioId: simulation.scenarioId, epciCode }, data })
+      }
+
+      return simulation
+    })
+
+    await this.recordClone(userId, original.name, cloned)
     await this.simulationChangesService.record({
       simulationId: cloned.id,
       userId,
@@ -420,6 +395,84 @@ export class SimulationsService {
         skippedEpcis,
       },
     }
+  }
+
+  private findCloneSource(userId: string, originalId: string): Promise<TCloneSource> {
+    return this.prismaService.simulation.findUniqueOrThrow({
+      include: CLONE_SOURCE_INCLUDE,
+      where: { id: originalId, userId },
+    })
+  }
+
+  private async cloneWithin(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    original: TCloneSource,
+    name: string,
+    millesime: string = original.scenario.millesime,
+  ): Promise<Simulation> {
+    const {
+      userId: _,
+      id,
+      millesime: _millesime,
+      demographicEvolutionOmphaleCustom: customProjections,
+      ...scenarioData
+    } = original.scenario
+
+    const clonedScenario = await this.scenariosService.create(
+      userId,
+      {
+        ...scenarioData,
+        epcis: original.scenario.epciScenarios.reduce((acc, epciScenario) => {
+          acc[epciScenario.epciCode] = {
+            b2_tx_rs: epciScenario.b2_tx_rs,
+            b2_tx_vacance: epciScenario.b2_tx_vacance,
+            b2_tx_vacance_longue: epciScenario.b2_tx_vacance_longue,
+            b2_tx_vacance_courte: epciScenario.b2_tx_vacance_courte,
+            b2_tx_disparition: epciScenario.b2_tx_disparition,
+            b2_tx_restructuration: epciScenario.b2_tx_restructuration,
+            baseEpci: epciScenario.baseEpci,
+          }
+          return acc
+        }, {}),
+      },
+      millesime,
+      tx,
+    )
+
+    // Les projections démographiques importées sont rattachées au scénario : sans copie, la
+    // simulation dupliquée retombe silencieusement sur les projections Omphale.
+    if (customProjections.length > 0) {
+      await tx.demographicEvolutionOmphaleCustom.createMany({
+        data: customProjections.map(({ epciCode, data }) => ({
+          data,
+          epciCode,
+          scenarioId: clonedScenario.id,
+          userId,
+        })),
+      })
+    }
+
+    return tx.simulation.create({
+      data: {
+        name,
+        epcis: {
+          connect: original.epcis.map((epci) => ({ code: epci.code })),
+        },
+        scenario: { connect: { id: clonedScenario.id } },
+        user: { connect: { id: userId } },
+        ...(original.epciGroupId && { epciGroup: { connect: { id: original.epciGroupId } } }),
+      },
+    })
+  }
+
+  private recordClone(userId: string, originalName: string, cloned: Simulation): Promise<void> {
+    return this.simulationChangesService.record({
+      simulationId: cloned.id,
+      userId,
+      action: 'simulation.cloned',
+      changes: [{ field: 'source', label: 'Scénario dupliqué depuis', before: originalName, after: cloned.name }],
+    })
   }
 
   /**

@@ -1,10 +1,11 @@
 import { Module } from '@nestjs/common'
 import { ConfigModule } from '@nestjs/config'
-import { APP_GUARD, APP_PIPE } from '@nestjs/core'
+import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core'
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler'
 import { AuthModule as BetterAuthModule } from '@thallesp/nestjs-better-auth'
 import { auth } from '~/auth/better-auth'
 import { BassinModule } from '~/bassin/bassin.module'
+import { InputErrorsFilter } from '~/common/filters/input-errors.filter'
 import { AuthorizationGuard } from '~/common/guards/authorization.guard'
 import { createValidationPipe } from '~/common/validation/standard-schema'
 import { env } from '~/config/env'
@@ -138,6 +139,10 @@ import { VacancyModule } from './vacancy/vacancy.module'
     {
       provide: APP_PIPE,
       useFactory: createValidationPipe,
+    },
+    {
+      provide: APP_FILTER,
+      useClass: InputErrorsFilter,
     },
   ],
 })

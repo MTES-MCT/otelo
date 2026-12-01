@@ -4,7 +4,7 @@ import Button from '@codegouvfr/react-dsfr/Button'
 import { createModal } from '@codegouvfr/react-dsfr/Modal'
 import { Pagination } from '@codegouvfr/react-dsfr/Pagination'
 import Select from '@codegouvfr/react-dsfr/Select'
-import { SELECTABLE_USER_TYPES, USER_TYPE_LABELS } from '@otelo/shared'
+import { FRENCH_REGIONS, SELECTABLE_USER_TYPES, USER_TYPE_LABELS } from '@otelo/shared'
 import {
   type Column,
   type ColumnDef,
@@ -80,27 +80,6 @@ const UserRowActions: FC<UserRowActionsProps> = ({ user, onDelete, onImpersonate
     </>
   )
 }
-
-const FRENCH_REGIONS = [
-  'Auvergne-Rhône-Alpes',
-  'Bourgogne-Franche-Comté',
-  'Bretagne',
-  'Centre-Val de Loire',
-  'Corse',
-  'Grand Est',
-  'Guadeloupe',
-  'Guyane',
-  'Hauts-de-France',
-  'Île-de-France',
-  'La Réunion',
-  'Martinique',
-  'Mayotte',
-  'Normandie',
-  'Nouvelle-Aquitaine',
-  'Occitanie',
-  'Pays de la Loire',
-  "Provence-Alpes-Côte d'Azur",
-]
 
 function getColumns(
   updateUserAccess: (params: { userId: string; hasAccess: boolean }) => void,

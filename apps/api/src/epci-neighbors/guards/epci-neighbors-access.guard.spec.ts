@@ -23,10 +23,10 @@ describe('EpciNeighborsAccessGuard', () => {
     return module.get<EpciNeighborsAccessGuard>(EpciNeighborsAccessGuard)
   }
 
-  const createMockContext = (user: any, impersonator?: any): ExecutionContext =>
+  const createMockContext = (user: any, impersonatedBy?: string): ExecutionContext =>
     ({
       switchToHttp: () => ({
-        getRequest: () => ({ user, impersonator }),
+        getRequest: () => ({ user, session: { session: { impersonatedBy: impersonatedBy ?? null } } }),
       }),
     }) as any
 
@@ -60,20 +60,17 @@ describe('EpciNeighborsAccessGuard', () => {
       expect(guard.canActivate(context)).toBe(true)
     })
 
-    it('should check impersonator role for admin bypass', async () => {
+    it('should let an administrator who is impersonating a user through', async () => {
       const guard = await createGuard()
       const user = { email: 'user@test.com', role: Role.USER }
-      const impersonator = { email: 'admin@test.com', role: Role.ADMIN }
-      const context = createMockContext(user, impersonator)
+      const context = createMockContext(user, 'admin-id')
       expect(guard.canActivate(context)).toBe(true)
     })
 
-    it('should use user email for allowlist check even with impersonator', async () => {
-      const guard = await createGuard('user@test.com')
-      const user = { email: 'user@test.com', role: Role.USER }
-      const impersonator = { email: 'other@test.com', role: Role.USER }
-      const context = createMockContext(user, impersonator)
-      expect(guard.canActivate(context)).toBe(true)
+    it('should still refuse a user outside the allowlist when nobody is impersonating', async () => {
+      const guard = await createGuard('other@test.com')
+      const context = createMockContext({ email: 'user@test.com', role: Role.USER })
+      expect(guard.canActivate(context)).toBe(false)
     })
 
     it('should handle empty allowlist', async () => {

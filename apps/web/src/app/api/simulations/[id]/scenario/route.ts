@@ -8,7 +8,7 @@ export async function GET(_: Request, { params }: IdRouteParams) {
   if (!session) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
-  const res = await authFetch(`/simulations/${id}/scenario`, {
+  const res = await authFetch(`/simulations/${encodeURIComponent(id)}/scenario`, {
     headers: {
       'Cache-Control': 'no-store',
     },
@@ -31,7 +31,7 @@ export async function PUT(request: Request, { params }: IdRouteParams) {
 
   const body = await request.json()
 
-  const res = await authFetch(`/simulations/${id}/scenario`, {
+  const res = await authFetch(`/simulations/${encodeURIComponent(id)}/scenario`, {
     body: JSON.stringify(body),
     method: 'PUT',
   })
