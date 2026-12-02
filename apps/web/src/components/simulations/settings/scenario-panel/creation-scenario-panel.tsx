@@ -14,7 +14,8 @@ import { ScenarioPanel, ScenarioPeriod } from './scenario-panel'
 import { ScenarioTerritory } from './scenario-territory'
 
 export const CreationScenarioPanel: FC = () => {
-  const [{ millesime, omphale, population, projection }] = useQueryStates({
+  const [{ baseEpci, millesime, omphale, population, projection }] = useQueryStates({
+    baseEpci: parseAsString,
     millesime: parseAsString,
     omphale: parseAsString,
     population: parseAsString,
@@ -24,7 +25,7 @@ export const CreationScenarioPanel: FC = () => {
   const { rates } = useEpcisRates()
   const { epcis, payload, enabled } = useCreationPreviewPayload()
   const { epciOptions } = useEstimationTerritory(epcis)
-  const { scopedEpciCode, setScope } = useEstimationScope(epcis)
+  const { scopedEpciCode, setScope } = useEstimationScope(epcis, baseEpci)
 
   // Sans projection choisie, l'API retomberait sur ses scénarios par défaut : le chiffre affiché ne
   // serait pas celui de l'utilisateur. On ne le demande donc même pas.

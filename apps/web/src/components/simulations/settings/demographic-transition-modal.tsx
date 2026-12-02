@@ -1,11 +1,12 @@
 'use client'
 
+import Button from '@codegouvfr/react-dsfr/Button'
 import Checkbox from '@codegouvfr/react-dsfr/Checkbox'
 import type { ModalProps } from '@codegouvfr/react-dsfr/Modal'
 import { createModal } from '@codegouvfr/react-dsfr/Modal'
 import { buildEstimationBreakdown } from '@otelo/shared'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { FC, ReactNode, useState } from 'react'
+import { FC, ReactNode, useEffect, useState } from 'react'
 import { useCreationPreviewPayload } from '~/hooks/use-creation-preview-payload'
 import { useEpcis } from '~/hooks/use-epcis'
 import { useCreationPeakYears } from '~/hooks/use-simulation-peak-years'
@@ -35,6 +36,14 @@ const markAsDismissed = (): void => {
     localStorage.setItem(DISMISSED_KEY, '1')
   } catch {
     // Sans stockage, les écrans reviendront au prochain scénario : c'est sans gravité.
+  }
+}
+
+const clearDismissal = (): void => {
+  try {
+    localStorage.removeItem(DISMISSED_KEY)
+  } catch {
+    // Sans stockage, rien n'a pu être masqué : il n'y a rien à rétablir.
   }
 }
 
@@ -126,6 +135,9 @@ export const DemographicNextStep: FC<{ href: string }> = ({ href }) => {
   const [pageIndex, setPageIndex] = useState(0)
   const [dismissed, setDismissed] = useState(false)
   const [dontShowAgain, setDontShowAgain] = useState(false)
+  // Lu après le montage : le stockage local n'existe pas au rendu serveur, et l'y lire ferait diverger l'hydratation.
+  const [canRestore, setCanRestore] = useState(false)
+  useEffect(() => setCanRestore(isDismissed()), [])
   const { peakEpcis, projection, isSingleEpciTerritory } = usePeakEpcis()
   const badHousingNeed = useBadHousingNeed()
 
@@ -260,7 +272,24 @@ export const DemographicNextStep: FC<{ href: string }> = ({ href }) => {
 
   return (
     <>
-      <NextStepLink href={href} query="omphale" touchedQueryParam="omphaleTouched" onNext={open} />
+      <div className="fr-flex fr-direction-column fr-align-items-end fr-flex-gap-2v">
+        <NextStepLink href={href} query="omphale" touchedQueryParam="omphaleTouched" onNext={open} />
+        {/* « Ne plus afficher » ne doit pas être définitif : sans ce lien, seul un nettoyage du navigateur ramenait les écrans. */}
+        {canRestore && (
+          <Button
+            priority="tertiary no outline"
+            size="small"
+            iconId="fr-icon-refresh-line"
+            iconPosition="left"
+            onClick={() => {
+              clearDismissal()
+              setCanRestore(false)
+            }}
+          >
+            Réafficher les messages d&apos;information
+          </Button>
+        )}
+      </div>
       <modal.Component title={page?.title ?? ''} buttons={buttons}>
         {page?.content}
         {page?.dismissible && (

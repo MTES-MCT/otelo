@@ -13,13 +13,18 @@ import { ScenarioTerritory } from './scenario-territory'
 type ModificationScenarioPanelProps = {
   /** EPCI de la simulation, fournis par le serveur : le contexte de paramétrage ne porte que les taux. */
   epciOptions: Array<{ code: string; name: string }>
+  /** EPCI recherché à la création du scénario : la carte s'ouvre sur lui. */
+  baseEpciCode: string | null
 }
 
 /** En modification, tout est déjà paramétré : la colonne est remplie dès la première étape. */
-export const ModificationScenarioPanel: FC<ModificationScenarioPanelProps> = ({ epciOptions }) => {
+export const ModificationScenarioPanel: FC<ModificationScenarioPanelProps> = ({ epciOptions, baseEpciCode }) => {
   const { simulationSettings } = useSimulationSettings()
   const payload = useModifyPreviewPayload()
-  const { scopedEpciCode, setScope } = useEstimationScope(epciOptions.map((epci) => epci.code))
+  const { scopedEpciCode, setScope } = useEstimationScope(
+    epciOptions.map((epci) => epci.code),
+    baseEpciCode,
+  )
 
   // Le scénario vient de la base et est toujours renseigné ; la règle est la même qu'en création,
   // pour que la colonne ne puisse jamais afficher une projection démographique implicite.

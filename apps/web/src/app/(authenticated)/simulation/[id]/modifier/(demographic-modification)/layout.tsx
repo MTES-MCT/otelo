@@ -22,6 +22,8 @@ export default async function ModifySimulationLayout({ children, params }: Simul
     .sort((a, b) => Number(Boolean(b.baseEpci)) - Number(Boolean(a.baseEpci)))
     .map((epci) => ({ code: epci.code, name: epci.name }))
 
+  const baseEpciCode = simulation.epcis.find((epci) => epci.baseEpci)?.code ?? null
+
   const peakYears = simulation.results?.flowRequirement?.epcis?.reduce(
     (acc, epci) => {
       acc[epci.code] = epci.data.peakYear
@@ -36,7 +38,7 @@ export default async function ModifySimulationLayout({ children, params }: Simul
         <WizardStepTracker />
         <WizardLayout
           stepper={<WizardStepper />}
-          panel={<ModificationScenarioPanel epciOptions={epciOptions} />}
+          panel={<ModificationScenarioPanel epciOptions={epciOptions} baseEpciCode={baseEpciCode} />}
           header={<WizardStepHeader />}
         >
           {children}
