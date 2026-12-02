@@ -199,19 +199,15 @@ export function OteloWelcomeModal() {
       <ul className={styles.resources}>
         {OTELO_INTRO.resources.items.map((resource) => (
           <li key={resource.key} className={resource.key === 'guide' ? `${styles.resource} ${styles.highlighted}` : styles.resource}>
-            {resource.href ? (
-              <a
-                className={styles.resourceTitle}
-                href={resource.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={`${resource.title} - nouvelle fenêtre`}
-              >
-                {resource.title}
-              </a>
-            ) : (
-              <strong className={styles.resourceTitle}>{resource.title}</strong>
-            )}
+            <p className={styles.resourceTitle}>
+              {resource.href ? (
+                <a href={resource.href} target="_blank" rel="noopener noreferrer" title={`${resource.title} - nouvelle fenêtre`}>
+                  {resource.title}
+                </a>
+              ) : (
+                resource.title
+              )}
+            </p>
             <p className="fr-text--sm fr-mb-0">{resource.description}</p>
           </li>
         ))}
