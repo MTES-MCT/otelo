@@ -152,14 +152,14 @@ describe('ShareLinksService', () => {
       mockPrismaService.simulationShareLink.updateMany = jest.fn().mockResolvedValue({ count: 1 })
     })
 
-    it('should delegate to ResultsService.getGroupedResults', async () => {
+    it('should delegate to ResultsService.getGroupedResults without persisting', async () => {
       const mockResults = { name: 'test', simulations: {} }
       mockResultsService.getGroupedResults = jest.fn().mockResolvedValue(mockResults)
 
       const result = await service.getResultsByToken('sim-1')
 
       expect(result).toEqual(mockResults)
-      expect(mockResultsService.getGroupedResults).toHaveBeenCalledWith('sim-1')
+      expect(mockResultsService.getGroupedResults).toHaveBeenCalledWith('sim-1', { persist: false })
     })
 
     it('should count the view', async () => {

@@ -9,7 +9,7 @@ export async function GET(_: Request, { params }: IdRouteParams) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const res = await authFetch(`/simulations/${id}/results`)
+  const res = await authFetch(`/simulations/${encodeURIComponent(id)}/results`)
 
   if (!res.ok) {
     return NextResponse.json({ error: 'Failed to fetch simulation results' }, { status: res.status })
@@ -28,7 +28,7 @@ export async function PATCH(request: Request, { params }: IdRouteParams) {
 
   const body = await request.json()
 
-  const res = await authFetch(`/simulations/${id}`, {
+  const res = await authFetch(`/simulations/${encodeURIComponent(id)}`, {
     body: JSON.stringify(body),
     method: 'PATCH',
   })
@@ -48,7 +48,7 @@ export async function DELETE(_: Request, { params }: IdRouteParams) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const res = await authFetch(`/simulations/${id}`, {
+  const res = await authFetch(`/simulations/${encodeURIComponent(id)}`, {
     method: 'DELETE',
   })
 

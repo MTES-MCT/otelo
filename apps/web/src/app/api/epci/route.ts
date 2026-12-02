@@ -10,7 +10,7 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
   const epcis = searchParams.get('epcis')
 
-  const res = await authFetch(`/epcis?epcis=${epcis}`)
+  const res = await authFetch(`/epcis?epcis=${encodeURIComponent(epcis ?? '')}`)
   if (!res.ok) {
     return NextResponse.json({ error: 'Failed to fetch epcis' }, { status: res.status })
   }

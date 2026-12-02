@@ -6,6 +6,7 @@ import { parseAsString, useQueryState } from 'nuqs'
 import { FC, useState } from 'react'
 import { useEpcisRates } from '~/app/(authenticated)/simulation/(creation)/(rates-provider)/rates-provider'
 import { DISAPPEARANCE_DEFINITION, RESTRUCTURATION_DEFINITION } from '~/components/simulations/tutorial/definitions'
+import { tutorialAnchor } from '~/components/simulations/tutorial/tutorial-content'
 import { DefinitionTooltip } from '~/components/ui/definition-tooltip'
 import { ReadingKey } from '~/components/ui/reading-key'
 import { useAccommodationRatesByEpci } from '~/hooks/use-accommodation-rate-epci'
@@ -111,15 +112,18 @@ export const CreateAllRestructurationDisparitionRatesInput: FC = () => {
           />
         </div>
       </div>
-      <ReadingKey className="fr-mt-2w">
-        <>
-          <span>
-            Le rythme de renouvellement urbain impliquerait une{' '}
-            <strong>{currentRestructuringRate > currentDisappearanceRate ? 'diminution' : 'hausse'}</strong> du besoin en logements
-            supplémentaires à hauteur de <strong>{urbanRenewalAccommodationsTotal}</strong> logements par an.
-          </span>
-        </>
-      </ReadingKey>
+      {/* La clé de lecture (un CallOut du DSFR) n'accepte pas d'attribut arbitraire : l'ancre passe par un wrapper. */}
+      <div {...tutorialAnchor('renewal-reading-key')}>
+        <ReadingKey className="fr-mt-2w">
+          <>
+            <span>
+              Le rythme de renouvellement urbain impliquerait une{' '}
+              <strong>{currentRestructuringRate > currentDisappearanceRate ? 'diminution' : 'hausse'}</strong> du besoin en logements
+              supplémentaires à hauteur de <strong>{urbanRenewalAccommodationsTotal}</strong> logements par an.
+            </span>
+          </>
+        </ReadingKey>
+      </div>
     </div>
   )
 }

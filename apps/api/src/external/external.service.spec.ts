@@ -16,6 +16,7 @@ describe('ExternalService', () => {
 
   beforeEach(async () => {
     mockPrismaService = createMock<PrismaService>()
+    mockPrismaService.$transaction = jest.fn((callback: (tx: PrismaService) => unknown) => callback(mockPrismaService)) as never
     mockSimulationsService = createMock<SimulationsService>()
     mockNeedsCalculationService = createMock<NeedsCalculationService>()
     mockResultsService = createMock<ResultsService>()
@@ -70,6 +71,22 @@ describe('ExternalService', () => {
           apiConsumer: { connect: { id: consumerId } },
         }),
       })
+    })
+
+    it('should create the scenario and the simulation in a single transaction', async () => {
+      mockPrismaService.scenario.create = jest.fn().mockResolvedValue({ id: 'scenario-1' })
+      mockPrismaService.simulation.create = jest.fn().mockRejectedValue(new Error('EPCI inconnu'))
+
+      await expect(
+        service.createSimulation('consumer-1', {
+          name: 'Test',
+          epci: [{ code: '200093201' }],
+          scenario: { projection: 2030, epcis: { '200093201': { baseEpci: true } } } as any,
+        }),
+      ).rejects.toThrow('EPCI inconnu')
+
+      expect(mockPrismaService.$transaction).toHaveBeenCalledTimes(1)
+      expect(mockNeedsCalculationService.calculate).not.toHaveBeenCalled()
     })
 
     it('should refuse a territory in Île-de-France', async () => {

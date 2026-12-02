@@ -1,10 +1,11 @@
 import { Injectable, Logger } from '@nestjs/common'
 import type { Browser } from 'puppeteer'
 import { jsonForScript } from '~/common/utils/json-for-script'
+import { Semaphore } from '~/common/utils/semaphore'
 import { env } from '~/config/env'
 import { TResults } from '~/schemas/results/results'
 import { chartJsScriptTag } from './chart-runtime'
-import { chartKeyColors } from './colors'
+import { chartKeyColors, rpPeriodColors } from './colors'
 
 // todo: use zod schema instead and type it in the export-powerpoint calculators
 interface ChartConfig {
@@ -22,6 +23,15 @@ interface ChartConfig {
   height: number
 }
 
+/**
+ * Nombre maximal de Chromium lancés en même temps par le processus. Chaque export PowerPoint
+ * démarre le sien (plusieurs centaines de Mo) pendant la requête HTTP, et le plafond de débit
+ * s'applique par visiteur : quelques exports simultanés suffisaient à épuiser la mémoire du
+ * conteneur, et à faire tomber toute l'API avec. Les exports suivants attendent leur tour.
+ */
+const MAX_CONCURRENT_BROWSERS = 2
+const chromiumSlots = new Semaphore(MAX_CONCURRENT_BROWSERS)
+
 @Injectable()
 export class ChartGenerationService {
   private readonly logger = new Logger(ChartGenerationService.name)
@@ -33,16 +43,20 @@ export class ChartGenerationService {
    * évite un démarrage par graphique. Chaque démarrage prend plusieurs secondes sur
    * le conteneur, et un seul démarrage bloqué au-delà du délai de Puppeteer (30 s)
    * suffisait à faire échouer tout l'export.
+   *
+   * Au-delà de `MAX_CONCURRENT_BROWSERS` navigateurs ouverts, l'appel attend qu'une place se libère.
    */
   async withBrowser<T>(task: (browser: Browser) => Promise<T>): Promise<T> {
-    const browser = await this.launchBrowser()
-    try {
-      return await task(browser)
-    } finally {
-      // Sans cette fermeture garantie, un rendu en échec laissait un Chromium
-      // orphelin, qui alourdissait la mémoire et ralentissait les démarrages suivants.
-      await browser.close().catch((error) => this.logger.warn(`Fermeture de Chromium impossible : ${error}`))
-    }
+    return chromiumSlots.run(async () => {
+      const browser = await this.launchBrowser()
+      try {
+        return await task(browser)
+      } finally {
+        // Sans cette fermeture garantie, un rendu en échec laissait un Chromium
+        // orphelin, qui alourdissait la mémoire et ralentissait les démarrages suivants.
+        await browser.close().catch((error) => this.logger.warn(`Fermeture de Chromium impossible : ${error}`))
+      }
+    })
   }
 
   async generateChartImage(chartConfig: ChartConfig, browser: Browser): Promise<Buffer> {
@@ -800,16 +814,19 @@ export class ChartGenerationService {
       }
     })
 
-    const barChart = Object.entries(data.tableData)
-      .filter(([key]) => epcisLinearChart.includes(key))
-      .map(([key, value]) => {
-        return {
-          '2010-2015': value.annualEvolution?.['2010-2015']?.value ?? 0,
-          '2015-2021': value.annualEvolution?.['2015-2021']?.value ?? 0,
-          epciCode: key,
-          name: value.name,
-        }
-      })
+    const barEntries = Object.entries(data.tableData).filter(([key]) => epcisLinearChart.includes(key))
+    // Les périodes intercensitaires suivent le millésime (2010-2015 / 2015-2021, puis 2011-2016 /
+    // 2016-2022) : on les lit dans les données plutôt que de les figer.
+    const barPeriods = Array.from(new Set(barEntries.flatMap(([, value]) => Object.keys(value.annualEvolution ?? {})))).sort()
+    const barChart = barEntries.map(([key, value]) => ({
+      ...Object.fromEntries(barPeriods.map((period) => [period, value.annualEvolution?.[period]?.value ?? 0])),
+      epciCode: key,
+      name: value.name,
+    }))
+    const barDatasets = barPeriods.map((period, index) => {
+      const color = rpPeriodColors[index % rpPeriodColors.length]
+      return { label: period, data: barChart.map((item) => item[period]), backgroundColor: color, borderColor: color, borderWidth: 1 }
+    })
 
     return `
      <!DOCTYPE html>
@@ -920,22 +937,7 @@ export class ChartGenerationService {
               type: 'bar',
               data: {
                 labels: barData.map(item => item.name),
-                datasets: [
-                  {
-                    label: '2010-2015',
-                    data: barData.map(item => item['2010-2015']),
-                    backgroundColor: '${chartKeyColors['2010-2015']}',
-                    borderColor: '${chartKeyColors['2010-2015']}',
-                    borderWidth: 1
-                  },
-                  {
-                    label: '2015-2021',
-                    data: barData.map(item => item['2015-2021']),
-                    backgroundColor: '${chartKeyColors['2015-2021']}',
-                    borderColor: '${chartKeyColors['2015-2021']}',
-                    borderWidth: 1
-                  }
-                ]
+                datasets: ${jsonForScript(barDatasets)}
               },
               options: {
                 responsive: true,

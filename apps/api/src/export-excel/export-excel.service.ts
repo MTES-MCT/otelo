@@ -819,26 +819,22 @@ export class ExportExcelService {
     const epciTotals = results.epcisTotals.find((epci) => epci.epciCode === epciScenario.epciCode)
     const peakYear = results.flowRequirement.epcis.find((epci) => epci.code === epciScenario.epciCode)?.data.peakYear
 
-    const isPeakAt2021 = !peakYear || peakYear === 2021
-    let period: number
-    if (isPeakAt2021) {
-      period = simulation.scenario.b1_horizon_resorption
-    } else if (peakYear !== 2050) {
-      period = peakYear
-    } else {
-      period = simulation.scenario.projection
-    }
-    const showTotalColumn = !isPeakAt2021 && peakYear < simulation.scenario.projection
+    const { millesime, projection, b1_horizon_resorption: horizon } = simulation.scenario
+    // Le moteur ramène au millésime tout pic antérieur : sans croissance des ménages, le pic est le
+    // millésime de la simulation, pas une année fixe.
+    const isPeakAtBaseYear = !peakYear || peakYear <= Number(millesime)
+    const period = isPeakAtBaseYear ? Math.min(horizon, projection) : Math.min(peakYear, projection)
+    const showTotalColumn = !isPeakAtBaseYear && peakYear < projection
 
     const badHousingSectionConfig: SectionConfig = {
       data: [
         { cell: 'F14', value: '', style: 'standardBorder' as CellStyle },
-        { cell: 'G14', value: `Sur la période ${simulation.scenario.millesime} - ${period}`, style: 'resultHeader' as CellStyle },
+        { cell: 'G14', value: `Sur la période ${millesime} - ${period}`, style: 'resultHeader' as CellStyle },
         ...(showTotalColumn
           ? [
               {
                 cell: 'H14',
-                value: `Sur la période ${simulation.scenario.millesime} - ${simulation.scenario.projection}`,
+                value: `Sur la période ${millesime} - ${projection}`,
                 style: 'resultHeader' as CellStyle,
               },
             ]
@@ -855,7 +851,7 @@ export class ExportExcelService {
           : []),
         {
           cell: 'G15',
-          value: isPeakAt2021 ? epciTotals?.totalStock : epciTotals?.prepeakTotalStock,
+          value: isPeakAtBaseYear ? epciTotals?.totalStock : epciTotals?.prepeakTotalStock,
           style: 'importantValue' as CellStyle,
         },
         { cell: 'F16', value: 'Hors logement', style: 'standardBorder' as CellStyle },
@@ -878,11 +874,12 @@ export class ExportExcelService {
     simulation: TSimulationWithEpciAndScenario,
   ): void {
     const peakYear = results.flowRequirement.epcis.find((epci) => epci.code === epciScenario.epciCode)?.data.peakYear
-    const isPeakAt2021 = !peakYear || peakYear === 2021
-    const { projection, b1_horizon_resorption: horizon } = simulation.scenario
-    const showTotalColumn = !isPeakAt2021 && peakYear < projection
+    const { millesime, projection, b1_horizon_resorption: horizon } = simulation.scenario
+    // Même année de départ que `StockRequirementsService.calculateProrataStockByEpci` : le millésime.
+    const baseYear = Number(millesime)
+    const isPeakAtBaseYear = !peakYear || peakYear <= baseYear
+    const showTotalColumn = !isPeakAtBaseYear && peakYear < projection
 
-    const baseYear = 2021
     const horizonDelta = horizon - baseYear
     const safeDenominator = horizonDelta > 0 ? horizonDelta : 1
 

@@ -1,0 +1,54 @@
+.scenario {
+  background-color: var(--background-alt-blue-france);
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+}
+
+.result {
+  color: var(--text-title-blue-france);
+  font-weight: 700;
+}
+
+.diagram {
+  display: block;
+  height: auto;
+  margin: 0.5rem auto 1.5rem;
+  max-width: 820px;
+  width: 100%;
+}
+
+.resources {
+  display: flex;
+  gap: 1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.resource {
+  border: 1px solid var(--border-default-grey);
+  flex: 1;
+  padding: 0.875rem;
+}
+
+.highlighted {
+  background-color: var(--background-action-low-blue-france);
+  border-color: var(--border-action-high-blue-france);
+  flex: 1.2;
+}
+
+.resourceTitle {
+  color: var(--text-title-blue-france);
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.resourceTitle a {
+  color: inherit;
+}
+
+@media (max-width: 48em) {
+  .resources {
+    flex-direction: column;
+  }
+}

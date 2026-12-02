@@ -15,7 +15,7 @@ import { SimulationSecondaryVacantsAccommodationsSummary } from '~/components/si
 import { SimulationEpcisDetails } from '~/components/simulations/results/simulation-epcis-details'
 import { SimulationResultsTabs } from '~/components/simulations/results/simulation-results-tabs'
 import { SimulationNeedsSummary } from '~/components/simulations/results/summary/simulation-needs-summary'
-// import { ResultsTutorialButton } from '~/components/simulations/tutorial/results-tutorial-button'
+import { ResultsTutorialButton } from '~/components/simulations/tutorial/results-tutorial-button'
 import { tutorialAnchor } from '~/components/simulations/tutorial/tutorial-content'
 import { TEpciCalculationResult, TEpciTotalCalculationResult, TFlowRequirementChartData, TSitadelData } from '~/schemas/results'
 import { getEpciContours } from '~/server-only/simulation/get-epci-contours'
@@ -95,7 +95,13 @@ export default async function Resultats({ params }: SimulationPageProps) {
             <SimulationSettingsDropdown simulation={simulation} epci={epci} />
             <ScotInfoDrawer epcis={[{ code: epci.code, name: epci.name }]} />
           </div>
-          <SimulationNeedsSummary contours={contours} projection={simulation.scenario.projection} results={epciResults} epci={epciData} />
+          <SimulationNeedsSummary
+            millesime={simulation.scenario.millesime}
+            contours={contours}
+            projection={simulation.scenario.projection}
+            results={epciResults}
+            epci={epciData}
+          />
           <SimulationDemographicBadHousingSummary
             simulationId={simulation.id}
             totalFlux={epciResults.totalFlux}
@@ -104,11 +110,13 @@ export default async function Resultats({ params }: SimulationPageProps) {
           />
 
           <SimulationSecondaryVacantsAccommodationsSummary
+            millesime={simulation.scenario.millesime}
             results={epciResults}
             epci={epciData}
             renewalNeeds={epciFlowRequirementData.totals.renewalNeeds}
           />
           <SimulationAnnualsNeedsSummary
+            millesime={simulation.scenario.millesime}
             sitadelResults={sitadelResults}
             newConstructionsResults={epciFlowRequirementData}
             horizon={simulation.scenario.projection}
@@ -116,7 +124,12 @@ export default async function Resultats({ params }: SimulationPageProps) {
             epciName={epci.name}
             peakYear={epciData.peakYear}
           />
-          <SimulationDemographicParcEvolution results={flowResults} horizon={simulation.scenario.projection} peakYear={epciData.peakYear} />
+          <SimulationDemographicParcEvolution
+            millesime={simulation.scenario.millesime}
+            results={flowResults}
+            horizon={simulation.scenario.projection}
+            peakYear={epciData.peakYear}
+          />
           <SimulationBadHousing
             simulationId={simulation.id}
             horizon={simulation.scenario.projection}
@@ -130,7 +143,7 @@ export default async function Resultats({ params }: SimulationPageProps) {
       tabId: epci.code,
     }
   })
-  // const peakYearsByEpci = Object.fromEntries(simulation.results.flowRequirement.epcis.map((epci) => [epci.code, epci.data.peakYear]))
+  const peakYearsByEpci = Object.fromEntries(simulation.results.flowRequirement.epcis.map((epci) => [epci.code, epci.data.peakYear]))
 
   const epcisFlowData = simulation.epcis.map((epci) => ({
     code: epci.code,
@@ -146,6 +159,7 @@ export default async function Resultats({ params }: SimulationPageProps) {
           <ScotInfoDrawer epcis={simulation.epcis} label="Voir la planification territoriale du bassin d'habitat" />
         </div>
         <SimulationNeedsSummary
+          millesime={simulation.scenario.millesime}
           contours={contours}
           projection={simulation.scenario.projection}
           results={results}
@@ -159,6 +173,7 @@ export default async function Resultats({ params }: SimulationPageProps) {
         /> */}
 
         <SimulationSecondaryVacantsAccommodationsSummary
+          millesime={simulation.scenario.millesime}
           results={results}
           projection={simulation.scenario.projection}
           renewalNeeds={sumRenewalSurplus(simulation.results)}
@@ -191,7 +206,7 @@ export default async function Resultats({ params }: SimulationPageProps) {
       <div className="fr-container fr-direction-column fr-flex fr-flex-gap-8v">
         <div className="fr-flex fr-flex-gap-4v fr-align-items-center fr-justify-content-space-between">
           <SimulationHeaderTitle name={name} projection={simulation.scenario.projection} millesime={simulation.scenario.millesime} />
-          {/* <ResultsTutorialButton peakYears={peakYearsByEpci} /> */}
+          <ResultsTutorialButton peakYears={peakYearsByEpci} />
         </div>
         <div className="fr-col-md-12 fr-flex fr-direction-column fr-direction-sm-row fr-align-items-center fr-mb-4w">
           <div className="fr-col-md-8 fr-mb-2w fr-mb-md-0">

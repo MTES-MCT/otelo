@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { PrismaService } from '~/db/prisma.service'
+import { Prisma } from '~/generated/prisma/client'
 import { TInitScenario, TUpdateSimulationDto } from '~/schemas/scenarios/scenario'
 
 @Injectable()
@@ -36,10 +37,10 @@ export class ScenariosService {
     return this.prisma.scenario.findMany({ where: { userId } })
   }
 
-  async create(userId: string, data: TInitScenario, millesime?: string) {
+  async create(userId: string, data: TInitScenario, millesime?: string, db: Prisma.TransactionClient = this.prisma) {
     const { epcis, demographicEvolutionOmphaleCustomIds, ...scenario } = data
 
-    const activePack = await this.prisma.dataPackVersion.findFirstOrThrow({
+    const activePack = await db.dataPackVersion.findFirstOrThrow({
       where: { isActive: true },
     })
 
@@ -48,7 +49,7 @@ export class ScenariosService {
       ...epciScenario,
     }))
 
-    const createdScenario = await this.prisma.scenario.create({
+    const createdScenario = await db.scenario.create({
       data: {
         ...scenario,
         millesime: millesime || activePack.millesime,
@@ -63,7 +64,7 @@ export class ScenariosService {
 
     // If there are custom demographic evolution IDs, assign the scenario ID to them
     if (demographicEvolutionOmphaleCustomIds && demographicEvolutionOmphaleCustomIds.length > 0) {
-      await this.prisma.demographicEvolutionOmphaleCustom.updateMany({
+      await db.demographicEvolutionOmphaleCustom.updateMany({
         where: {
           id: { in: demographicEvolutionOmphaleCustomIds },
           userId: userId,

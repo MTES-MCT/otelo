@@ -13,9 +13,9 @@ export async function GET(request: Request, { params }: CodeRouteParams) {
   const { searchParams } = new URL(request.url)
   const category = searchParams.get('category')
 
-  let path = `/epci-neighbors/${code}`
+  let path = `/epci-neighbors/${encodeURIComponent(code)}`
   if (category) {
-    path += `?category=${category}`
+    path += `?category=${encodeURIComponent(category)}`
   }
 
   const res = await authFetch(path)

@@ -11,6 +11,7 @@ import { SimulationEpcisDetails } from '~/components/simulations/results/simulat
 import { SimulationResultsTabs } from '~/components/simulations/results/simulation-results-tabs'
 import { SimulationNeedsSummary } from '~/components/simulations/results/summary/simulation-needs-summary'
 import { EpciData } from '~/components/simulations/results/summary/simulation-needs-summary-map'
+import { unauthFetch } from '~/lib/auth/server'
 import { TEpciCalculationResult, TEpciTotalCalculationResult, TFlowRequirementChartData, TSitadelData } from '~/schemas/results'
 import { TGroupedSimulationWithResults } from '~/schemas/simulation'
 import { calculateFlowResultsForEpci } from '~/utils/calculation-helpers'
@@ -18,10 +19,16 @@ import { calculateFlowResultsForEpci } from '~/utils/calculation-helpers'
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
 
-const API_URL = `${process.env.NEXT_PUBLIC_AUTH_API_URL}/api` || 'http://localhost:4200/api'
+/**
+ * Appels faits depuis le serveur Next : `unauthFetch` transmet l'adresse du visiteur
+ * (`X-Forwarded-For`). Sans elle, tous les visiteurs partageaient le compteur de débit de l'API
+ * (30 requêtes par minute sur ces routes), et un seul visiteur insistant rendait tous les liens
+ * de partage indisponibles.
+ */
+const sharePath = (token: string, suffix = '') => `/share/${encodeURIComponent(token)}${suffix}`
 
 async function getSharedResults(token: string): Promise<TGroupedSimulationWithResults> {
-  const res = await fetch(`${API_URL}/share/${token}`, { cache: 'no-store' })
+  const res = await unauthFetch(sharePath(token), { cache: 'no-store' })
   if (!res.ok) notFound()
   return res.json()
 }
@@ -32,7 +39,7 @@ async function getSharedResults(token: string): Promise<TGroupedSimulationWithRe
  */
 async function getSharedContours(token: string): Promise<EpciData[]> {
   try {
-    const res = await fetch(`${API_URL}/share/${token}/contours`, { cache: 'no-store' })
+    const res = await unauthFetch(sharePath(token, '/contours'), { cache: 'no-store' })
     if (!res.ok) {
       console.error(`Contours indisponibles (${res.status}), carte masquée`)
       return []
@@ -110,7 +117,13 @@ export default async function SharedResultsPage({ params }: { params: Promise<{ 
     return {
       content: (
         <div key={epci.code} className="fr-container fr-flex fr-direction-column fr-flex-gap-8v">
-          <SimulationNeedsSummary contours={contours} projection={simulation.scenario.projection} results={epciResults} epci={epciData} />
+          <SimulationNeedsSummary
+            millesime={simulation.scenario.millesime}
+            contours={contours}
+            projection={simulation.scenario.projection}
+            results={epciResults}
+            epci={epciData}
+          />
           <SimulationDemographicBadHousingSummary
             simulationId={simulation.id}
             totalFlux={epciResults.totalFlux}
@@ -118,15 +131,30 @@ export default async function SharedResultsPage({ params }: { params: Promise<{ 
             epci={epciData}
             readonly
           />
-          {hasNewHousingNeeds && <SimulationSecondaryVacantsAccommodationsSummary results={epciResults} epci={epciData} />}
+          {hasNewHousingNeeds && (
+            <SimulationSecondaryVacantsAccommodationsSummary
+              millesime={simulation.scenario.millesime}
+              results={epciResults}
+              epci={epciData}
+            />
+          )}
           <SimulationAnnualsNeedsSummary
+            millesime={simulation.scenario.millesime}
             sitadelResults={sitadelResults}
             newConstructionsResults={epciFlowRequirementData}
             horizon={simulation.scenario.projection}
             hasSurplusHousing={hasSurplusHousing}
             epciName={epci.name}
+            peakYear={epciData.peakYear}
           />
-          {hasNewHousingNeeds && <SimulationDemographicParcEvolution results={flowResults} horizon={simulation.scenario.projection} />}
+          {hasNewHousingNeeds && (
+            <SimulationDemographicParcEvolution
+              millesime={simulation.scenario.millesime}
+              results={flowResults}
+              horizon={simulation.scenario.projection}
+              peakYear={epciData.peakYear}
+            />
+          )}
           <SimulationBadHousing
             simulationId={simulation.id}
             horizon={simulation.scenario.projection}
@@ -145,6 +173,7 @@ export default async function SharedResultsPage({ params }: { params: Promise<{ 
     content: (
       <div key="territory" className="fr-container-md fr-flex fr-direction-column fr-flex-gap-8v">
         <SimulationNeedsSummary
+          millesime={simulation.scenario.millesime}
           contours={contours}
           projection={simulation.scenario.projection}
           results={results}
@@ -159,7 +188,11 @@ export default async function SharedResultsPage({ params }: { params: Promise<{ 
         />
 
         {results.totalFlux > 0 && (
-          <SimulationSecondaryVacantsAccommodationsSummary results={results} projection={simulation.scenario.projection} />
+          <SimulationSecondaryVacantsAccommodationsSummary
+            millesime={simulation.scenario.millesime}
+            results={results}
+            projection={simulation.scenario.projection}
+          />
         )}
         <SimulationEpcisDetails simulation={simulation} />
       </div>

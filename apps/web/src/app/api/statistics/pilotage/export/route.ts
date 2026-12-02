@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requirePilotageAccess } from '~/lib/api/admin-proxy'
+import { downloadHeaders } from '~/lib/api/download-headers'
 import { authFetch } from '~/lib/auth/server'
 
 export async function GET(request: NextRequest) {
@@ -20,6 +21,6 @@ export async function GET(request: NextRequest) {
   }
 
   return new NextResponse(res.body, {
-    headers: Object.fromEntries(res.headers.entries()),
+    headers: downloadHeaders(res),
   })
 }

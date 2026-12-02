@@ -11,7 +11,7 @@ export async function PATCH(request: NextRequest, { params }: IdRouteParams) {
 
   const body = await request.json()
 
-  const res = await authFetch(`/admin/users/${id}/access`, {
+  const res = await authFetch(`/admin/users/${encodeURIComponent(id)}/access`, {
     method: 'PATCH',
     body: JSON.stringify(body),
   })

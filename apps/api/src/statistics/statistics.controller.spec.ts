@@ -25,28 +25,28 @@ describe('StatisticsController — portée du pilotage', () => {
   })
 
   it('should never fall back to a nationwide scope for a DREAL', async () => {
-    await controller.getPilotageData(user({ type: 'DREAL', region: '27' })).catch(() => undefined)
+    await controller.getPilotageData(user({ type: 'DREAL', region: 'Bourgogne-Franche-Comté' })).catch(() => undefined)
 
-    expect(statisticsService.getPilotageData).toHaveBeenCalledWith('27', undefined)
+    expect(statisticsService.getPilotageData).toHaveBeenCalledWith('Bourgogne-Franche-Comté', undefined, { restrictToRegion: true })
   })
 
   it('should keep a DREAL inside their own region, whatever they ask for', async () => {
-    await controller.getPilotageData(user({ type: 'DREAL', region: '27' }), '11')
+    await controller.getPilotageData(user({ type: 'DREAL', region: 'Bourgogne-Franche-Comté' }), 'Île-de-France')
 
-    expect(statisticsService.getPilotageData).toHaveBeenCalledWith('27', undefined)
+    expect(statisticsService.getPilotageData).toHaveBeenCalledWith('Bourgogne-Franche-Comté', undefined, { restrictToRegion: true })
   })
 
   it('should let an admin choose the region, including none', async () => {
-    await controller.getPilotageData(user({ role: 'ADMIN' }), '11')
-    expect(statisticsService.getPilotageData).toHaveBeenCalledWith('11', undefined)
+    await controller.getPilotageData(user({ role: 'ADMIN' }), 'Île-de-France')
+    expect(statisticsService.getPilotageData).toHaveBeenCalledWith('Île-de-France', undefined, { restrictToRegion: false })
 
     await controller.getPilotageData(user({ role: 'ADMIN' }))
-    expect(statisticsService.getPilotageData).toHaveBeenLastCalledWith(undefined, undefined)
+    expect(statisticsService.getPilotageData).toHaveBeenLastCalledWith(undefined, undefined, { restrictToRegion: false })
   })
 
   it('should treat an admin as an admin even if their type says DREAL', async () => {
-    await controller.getPilotageData(user({ role: 'ADMIN', type: 'DREAL', region: null }), '11')
+    await controller.getPilotageData(user({ role: 'ADMIN', type: 'DREAL', region: null }), 'Île-de-France')
 
-    expect(statisticsService.getPilotageData).toHaveBeenCalledWith('11', undefined)
+    expect(statisticsService.getPilotageData).toHaveBeenCalledWith('Île-de-France', undefined, { restrictToRegion: false })
   })
 })

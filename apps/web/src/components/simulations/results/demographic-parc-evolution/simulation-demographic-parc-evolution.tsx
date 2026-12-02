@@ -1,6 +1,7 @@
 import { SimulationParcEvolutionDataWrapper } from '~/components/simulations/results/demographic-parc-evolution/simulation-demographic-parc-evolution-data-wrapper'
 import { SimulationChartTableSwitch } from '~/components/simulations/results/simulation-chart-table-switch'
 import { tutorialAnchor } from '~/components/simulations/tutorial/tutorial-content'
+import { isPeakAtBaseYear } from '~/utils/projection'
 
 export type SimulationDemographicParcEvolutionProps = {
   results: {
@@ -16,8 +17,13 @@ export type SimulationDemographicParcEvolutionProps = {
   peakYear?: number
 }
 
-export const SimulationDemographicParcEvolution = ({ results, horizon, peakYear }: SimulationDemographicParcEvolutionProps) => {
-  if (peakYear === 2021) {
+export const SimulationDemographicParcEvolution = ({
+  results,
+  horizon,
+  peakYear,
+  millesime,
+}: SimulationDemographicParcEvolutionProps & { millesime: string }) => {
+  if (isPeakAtBaseYear(peakYear, millesime)) {
     return null
   }
   return (

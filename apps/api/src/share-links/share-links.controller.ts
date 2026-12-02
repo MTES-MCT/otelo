@@ -1,4 +1,5 @@
 import { Controller, Get, HttpCode, HttpStatus, Param, Post, Req, UseGuards } from '@nestjs/common'
+import { Throttle } from '@nestjs/throttler'
 import { AllowAnonymous } from '@thallesp/nestjs-better-auth'
 import { User } from '~/common/decorators/authenticated-user'
 import { AccessControl } from '~/common/decorators/control-access.decorator'
@@ -6,6 +7,13 @@ import { RequestWithShareSimulationId, ShareTokenGuard } from '~/common/guards/s
 import { Prisma, Role } from '~/generated/prisma/client'
 import { TUser } from '~/schemas/users/user'
 import { ShareLinksService } from './share-links.service'
+
+/**
+ * Plafond par minute et par visiteur des routes publiques d'un lien de partage. Chaque consultation
+ * recalcule toutes les simulations du groupe : le plafond global (300/min) laissait un seul visiteur
+ * saturer le moteur de calcul.
+ */
+const SHARE_LINK_RATE_LIMIT = 30
 
 @Controller()
 export class ShareLinksController {
@@ -34,6 +42,7 @@ export class ShareLinksController {
   }
 
   @AllowAnonymous()
+  @Throttle({ default: { ttl: 60_000, limit: SHARE_LINK_RATE_LIMIT } })
   @UseGuards(ShareTokenGuard)
   @Get('share/:token')
   @HttpCode(HttpStatus.OK)
@@ -46,6 +55,7 @@ export class ShareLinksController {
    * plutôt que par `/epcis/contours`, qui demande une session.
    */
   @AllowAnonymous()
+  @Throttle({ default: { ttl: 60_000, limit: SHARE_LINK_RATE_LIMIT } })
   @UseGuards(ShareTokenGuard)
   @Get('share/:token/contours')
   @HttpCode(HttpStatus.OK)

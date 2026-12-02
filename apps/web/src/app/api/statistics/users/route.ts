@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { requireAdmin } from '~/lib/api/admin-proxy'
+import { downloadHeaders } from '~/lib/api/download-headers'
 import { authFetch } from '~/lib/auth/server'
 
 export async function GET() {
@@ -13,6 +14,6 @@ export async function GET() {
   }
 
   return new NextResponse(res.body, {
-    headers: Object.fromEntries(res.headers.entries()),
+    headers: downloadHeaders(res),
   })
 }

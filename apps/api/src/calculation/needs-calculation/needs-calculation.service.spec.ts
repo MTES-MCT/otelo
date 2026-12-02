@@ -4,6 +4,7 @@ import { FlowRequirementService } from '~/calculation/needs-calculation/besoins-
 import { SitadelService } from '~/calculation/needs-calculation/sitadel/sitadel.service'
 import { StockRequirementsService } from '~/stock-requirements/stock-requirements.service'
 import { makeEpciScenario, makeScenario, makeSimulation, makeStockRequirementsResults } from './__test-utils__/calculation-test-fixtures'
+import { scopedCalculationContext } from './calculation-context'
 import { NeedsCalculationService } from './needs-calculation.service'
 
 describe('NeedsCalculationService', () => {
@@ -31,6 +32,60 @@ describe('NeedsCalculationService', () => {
 
   it('should be defined', () => {
     expect(service).toBeDefined()
+  })
+
+  describe('calculation context', () => {
+    const mockEngine = () => {
+      stockService.calculateStock.mockImplementation(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 5))
+        seen.push({ ...scopedCalculationContext })
+        return makeStockRequirementsResults('200000001')
+      })
+      stockService.calculateProrataStockByEpci.mockReturnValue({ total: 0, prePeakTotal: 0, postPeakTotal: 0 })
+      flowService.calculate.mockResolvedValue({
+        epcis: [
+          {
+            code: '200000001',
+            data: { peakYear: 2031, parcEvolution: {}, housingNeeds: {}, surplusHousing: {} },
+            totals: {
+              demographicEvolution: 0,
+              renewalNeeds: 0,
+              secondaryResidenceAccomodationEvolution: 0,
+              housingNeeds: 0,
+              surplusHousing: 0,
+              vacantAccomodation: 0,
+              shortTermVacantAccomodation: 0,
+              longTermVacantAccomodation: 0,
+            },
+            metadata: { max: 2041, min: 2021 },
+          },
+        ],
+      } as any)
+      sitadelService.calculate.mockResolvedValue({ epcis: [] } as any)
+    }
+    let seen: Array<{ millesime: string; baseYear: number; coefficient: number }>
+
+    beforeEach(() => {
+      seen = []
+      mockEngine()
+    })
+
+    it('should run the calculators in the context of the calculated scenario', async () => {
+      await service.calculate(
+        makeSimulation({ scenario: makeScenario({ millesime: '2022', projection: 2030, b1_horizon_resorption: 2050 }) }),
+      )
+
+      expect(seen).toEqual([{ millesime: '2022', baseYear: 2022, coefficient: 2030 / 2050 }])
+    })
+
+    it('should give each simulation its own context when calculated concurrently', async () => {
+      await Promise.all([
+        service.calculate(makeSimulation({ scenario: makeScenario({ millesime: '2021' }) })),
+        service.calculate(makeSimulation({ scenario: makeScenario({ millesime: '2022' }) })),
+      ])
+
+      expect(seen.map((context) => context.millesime).sort()).toEqual(['2021', '2022'])
+    })
   })
 
   describe('calculate', () => {

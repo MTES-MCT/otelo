@@ -36,7 +36,6 @@ const SCENARIO_DEFAULTS = {
   b15_taux_reallocation: 90,
   b17_motif: 'Tout' as const,
   b2_scenario: 'Central_C',
-  millesime: '2021',
   projection: 2030,
   source_b11: ESourceB11.RP,
   source_b14: 'Filo' as const,
@@ -74,8 +73,12 @@ export class PreviewService {
       baseScenario = persisted.scenario
       epciCodes = dto.epcis && dto.epcis.length > 0 ? dto.epcis : persisted.epcis.map((e) => e.code)
     } else {
+      // Comme `ScenariosService.create` : sans millésime choisi, la simulation enregistrée prendra
+      // celui du pack de données actif.
+      const activePack = await this.prisma.dataPackVersion.findFirstOrThrow({ where: { isActive: true }, select: { millesime: true } })
       baseScenario = {
         ...SCENARIO_DEFAULTS,
+        millesime: activePack.millesime,
         id: 'preview',
         isConfidential: true,
         createdAt: new Date(),
@@ -124,6 +127,7 @@ export class PreviewService {
       scenario: mergedScenario,
     }
 
+    // Le contexte de calcul (millésime, année de base, coefficient) est déduit de `mergedScenario` par le moteur.
     return this.needsCalculationService.calculate(simulation)
   }
 }

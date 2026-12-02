@@ -10,7 +10,7 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
   const codes = searchParams.get('codes')
 
-  const res = await authFetch(`/epcis/contours?codes=${codes}`)
+  const res = await authFetch(`/epcis/contours?codes=${encodeURIComponent(codes ?? '')}`)
   if (!res.ok) {
     return NextResponse.json({ error: 'Failed to fetch epci contours' }, { status: res.status })
   }

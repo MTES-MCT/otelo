@@ -9,7 +9,7 @@ export async function POST(_: Request, { params }: Params) {
   const denied = await requireAdmin()
   if (denied) return denied
 
-  const res = await authFetch(`/admin/consumers/${id}/regenerate-key`, {
+  const res = await authFetch(`/admin/consumers/${encodeURIComponent(id)}/regenerate-key`, {
     method: 'POST',
   })
 

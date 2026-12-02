@@ -118,6 +118,13 @@ describe('ExportPowerpointController (contrat HTTP)', () => {
       expect(response.status).toBe(400)
     })
 
+    it('should refuse a privileged scenario outside the selected simulations', async () => {
+      const response = await post(realPayload({ privilegedSimulation: 'sim-d-un-autre-utilisateur' }))
+
+      expect(response.status).toBe(400)
+      expect(emailService.sendEmail).not.toHaveBeenCalled()
+    })
+
     it('should refuse more simulations than a presentation can hold', async () => {
       const response = await post(realPayload({ selectedSimulations: ['a', 'b', 'c', 'd'] }))
 

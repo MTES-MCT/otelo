@@ -91,3 +91,9 @@ export const getStepIndex = (slug: WizardStepSlug | undefined, flow: WizardFlow)
 
 /** Récapitulatif final de la modification : hors registre, il suit la dernière étape. */
 export const isValidationPathname = (pathname: string): boolean => pathname.endsWith('/validation-parametrage')
+
+/** Rang de l'étape affichée ; `steps.length` sur le récapitulatif final, `-1` hors du parcours. */
+export const getCurrentStepIndex = (pathname: string): number => {
+  const flow = getFlowFromPathname(pathname)
+  return isValidationPathname(pathname) ? getStepsForFlow(flow).length : getStepIndex(getSlugFromPathname(pathname), flow)
+}

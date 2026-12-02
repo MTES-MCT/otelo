@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useQueryState } from 'nuqs'
 
 export interface DataPackVersion {
   id: string
@@ -19,4 +20,16 @@ export function useDataPackVersions() {
       return response.json()
     },
   })
+}
+
+/**
+ * Millésime du paramétrage en cours : celui de l'URL, ou à défaut celui du pack de données actif.
+ *
+ * `MillesimeInitializer` (création) et le formulaire de modification amorcent le paramètre `millesime` ;
+ * entre-temps, c'est le pack actif que la simulation prendra, pas une année fixe.
+ */
+export function useCurrentMillesime(): string | null {
+  const [millesime] = useQueryState('millesime')
+  const { data: dataPackVersions } = useDataPackVersions()
+  return millesime || dataPackVersions?.find((version) => version.isActive)?.millesime || null
 }

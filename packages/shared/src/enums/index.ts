@@ -1,6 +1,7 @@
 export * from './b11-etablissement'
 export * from './b15-surocc'
 export * from './motif-b17'
+export * from './region'
 export * from './role'
 export * from './source-b11'
 export * from './source-b14'

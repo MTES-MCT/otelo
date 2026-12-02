@@ -102,10 +102,10 @@ export type TutorialStep = TutorialTarget & {
   /**
    * Ne joue l'étape que si cette autre ancre est visible.
    *
-   * Sert aux bulles dont la cible est permanente mais le propos non : le mot d'accueil vise
-   * la colonne des 6 étapes, présente partout, alors qu'il ne vaut que tant que l'utilisateur
-   * n'a pas commencé. Le viser directement sur l'élément éphémère déplacerait le projecteur
-   * au mauvais endroit.
+   * Sert aux bulles dont la cible est permanente mais le propos non : le sélecteur « Territoire
+   * affiché » est commun aux deux onglets de l'étape démographique, alors que sa bulle parle
+   * du scénario de l'onglet ouvert. La viser directement sur l'élément propre à l'onglet
+   * déplacerait le projecteur au mauvais endroit.
    */
   visibleWith?: TutorialAnchor
 }
@@ -134,18 +134,10 @@ export type TutorialContext = {
 const buildCreationContent = ({ millesime }: TutorialContext): Partial<Record<WizardStepSlug, TutorialStep[]>> => ({
   'choix-du-territoire': [
     {
-      anchor: 'wizard-stepper',
-      title: 'Construction du scénario',
-      description:
-        "<strong>Votre scénario se construit en 6 étapes.</strong> Vous définissez d'abord le territoire et l'horizon de projection, puis vous choisissez vos hypothèses sur la démographie et l'évolution du parc de logements. Otelo calcule ensuite les besoins à partir de l'ensemble de ces choix.",
-      side: 'bottom',
-      align: 'center',
-    },
-    {
       anchor: 'epci-search',
       title: 'Rechercher un EPCI',
       description:
-        "Recherchez ici l'EPCI ou la commune sur lequel vous travaillez. Otelo identifiera automatiquement le bassin d'habitat auquel il appartient et ajoutera les autres EPCI qui le composent.",
+        "Recherchez ici <strong>l'EPCI ou la commune</strong> sur lequel vous travaillez. Otelo identifiera automatiquement le <strong>bassin d'habitat</strong> auquel il appartient et ajoutera les autres EPCI qui le composent.",
       side: 'bottom',
       align: 'start',
     },
@@ -153,15 +145,15 @@ const buildCreationContent = ({ millesime }: TutorialContext): Partial<Record<Wi
       anchor: 'bassin-epcis',
       title: "Le bassin d'habitat, votre territoire d'étude",
       description:
-        "L'estimation des besoins se fait à l'échelle du <strong>bassin d'habitat</strong> : par défaut, ses EPCI sont tous retenus. Vous pourrez ensuite consulter les résultats de chacun d'eux.",
+        "L'estimation des besoins se fait à l'échelle du <strong>bassin d'habitat</strong> : par défaut, ces EPCI sont tous retenus. Vous pourrez ensuite consulter les résultats de chacun d'eux <strong>indépendamment</strong>.",
       side: 'bottom',
       align: 'start',
     },
     {
       anchor: 'edit-bassin-epcis',
-      title: 'Ajuster le bassin',
+      title: "Ajuster le bassin d'habitat",
       description:
-        "Vous pouvez <strong>retirer des EPCI du bassin d'habitat</strong> s'ils n'entrent pas dans votre étude. L'EPCI que vous avez recherché reste toujours retenu. Gardez à l'esprit que le bassin d'habitat est l'échelle la plus pertinente pour estimer les besoins.",
+        "Vous pouvez <strong>retirer des EPCI du bassin d'habitat</strong> s'ils n'entrent pas dans votre étude. L'EPCI que vous avez recherché reste toujours retenu. Gardez à l'esprit que <strong>le bassin d'habitat est l'échelle la plus pertinente pour estimer les besoins</strong>.",
       side: 'bottom',
       align: 'start',
     },
@@ -187,7 +179,7 @@ const buildCreationContent = ({ millesime }: TutorialContext): Partial<Record<Wi
       anchor: 'urbanisme-doc',
       title: "Cadre de l'estimation",
       description:
-        "Indiquez si votre scénario est réalisé dans le cadre d'un document d'urbanisme. Cette information permet notamment à Otelo de mieux rattacher votre travail à son contexte et de vous proposer <strong>un nom adapté pour votre groupe d'EPCI</strong>.",
+        "Indiquez si votre scénario est réalisé dans le cadre d'un <strong>document d'urbanisme</strong>. Cette information permet notamment à Otelo de mieux rattacher votre travail à son contexte et de vous proposer un nom adapté pour votre groupe d'EPCI.",
       side: 'bottom',
       align: 'start',
     },
@@ -205,7 +197,7 @@ const buildCreationContent = ({ millesime }: TutorialContext): Partial<Record<Wi
       anchor: 'epci-group-name',
       title: 'Attribuer un nom au territoire',
       description:
-        "Nommez ce territoire de façon à pouvoir le retrouver dans l'onglet « Tableau de bord », et le réutiliser pour de futurs scénarios.",
+        "Nommez ce territoire de façon à pouvoir le retrouver dans l'onglet « <strong>Tableau de bord</strong> », et le réutiliser pour de futurs scénarios.",
       side: 'top',
       align: 'start',
     },
@@ -213,16 +205,9 @@ const buildCreationContent = ({ millesime }: TutorialContext): Partial<Record<Wi
 
   // Les deux onglets partagent le sélecteur « Territoire affiché » : `visibleWith` choisit la
   // bulle de l'onglet ouvert, chacun ne montant que son propre sélecteur de scénario.
+  // L'ordre suit la lecture de la page : le graphique, son sélecteur, puis le lien vers
+  // l'infographie posé sous la carte — l'ouvrir en premier faisait commencer l'aide par le bas.
   'parametrages-demographique': [
-    {
-      anchor: 'infographie-link',
-      visibleWith: 'population-select',
-      title: 'Mieux comprendre la dynamique du territoire',
-      description:
-        "<strong>L'Infographie peut être utile tout au long du parcours Otelo.</strong> Elle rassemble des données de cadrage sur les évolutions passées de votre territoire et peut vous aider à approfondir votre lecture si une projection vous surprend ou si vous souhaitez la confronter à des tendances plus anciennes.",
-      side: 'top',
-      align: 'start',
-    },
     {
       anchor: 'population-chart',
       title: 'Comparer les trajectoires projetées',
@@ -238,6 +223,15 @@ const buildCreationContent = ({ millesime }: TutorialContext): Partial<Record<Wi
       description:
         "Vous pouvez afficher le graphique pour chaque EPCI ou pour l'ensemble du territoire afin de comparer leurs trajectoires. <strong>Le scénario de population que vous sélectionnez s'applique toutefois à l'ensemble des EPCI de votre étude.</strong> Changer le territoire affiché ne change donc pas votre paramétrage.",
       side: 'left',
+      align: 'start',
+    },
+    {
+      anchor: 'infographie-link',
+      visibleWith: 'population-select',
+      title: 'Mieux comprendre la dynamique du territoire',
+      description:
+        "<strong>L'Infographie peut être utile tout au long du parcours Otelo.</strong> Elle rassemble des données de cadrage sur les évolutions passées de votre territoire et peut vous aider à approfondir votre lecture si une projection vous surprend ou si vous souhaitez la confronter à des tendances plus anciennes.",
+      side: 'top',
       align: 'start',
     },
     {
@@ -299,7 +293,7 @@ const buildCreationContent = ({ millesime }: TutorialContext): Partial<Record<Wi
       anchor: 'secondary-rate',
       title: 'Effets sur les besoins en logements',
       description:
-        "Viser un taux <strong>plus faible</strong> revient à supposer qu'une partie des résidences secondaires pourra devenir résidence principale : le besoin à couvrir diminue. Viser un taux <strong>plus élevé</strong> réserve au contraire une part plus importante du parc aux résidences secondaires : le besoin augmente.",
+        "Viser un taux plus faible revient à supposer qu'<strong>une partie des résidences secondaires pourra devenir résidence principale</strong> : le besoin à couvrir diminue. Viser un taux plus élevé réserve au contraire <strong>une part plus importante du parc aux résidences secondaires</strong> : le besoin augmente.",
       side: 'bottom',
       align: 'start',
     },

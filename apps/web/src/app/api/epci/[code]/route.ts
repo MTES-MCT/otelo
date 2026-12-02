@@ -10,7 +10,7 @@ export async function GET(_: Request, { params }: CodeRouteParams) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const res = await authFetch(`/epcis/${code}`)
+  const res = await authFetch(`/epcis/${encodeURIComponent(code)}`)
 
   if (!res.ok) {
     return NextResponse.json({ error: 'Failed to fetch epci' }, { status: res.status })

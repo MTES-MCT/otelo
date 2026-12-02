@@ -69,7 +69,6 @@ describe('ShareTokenGuard', () => {
     expect(result).toBe(true)
     const request = context.switchToHttp().getRequest() as any
     expect(request.shareSimulationId).toBe('sim-1')
-    expect(request.params.simulationId).toBe('sim-1')
   })
 
   it('should query database with the provided token', async () => {

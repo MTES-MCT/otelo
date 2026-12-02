@@ -7,7 +7,7 @@ import { DataPackVersionsService } from '~/data-pack-versions/data-pack-versions
 import { PrismaService } from '~/db/prisma.service'
 import { DemographicEvolutionService } from '~/demographic-evolution/demographic-evolution.service'
 import { ExternalService } from '~/external/external.service'
-import { AmfService } from './amf.service'
+import { AmfService, MAX_SHARED_CONTACTS_PER_LEAD } from './amf.service'
 
 const code = '200000172'
 
@@ -209,7 +209,7 @@ describe('AmfService', () => {
     })
 
     it('enregistre l’e-mail du lead et les contacts partagés', async () => {
-      ;(prisma.amfLead.findUnique as jest.Mock).mockResolvedValue({ id: 'lead-1', email: null })
+      ;(prisma.amfLead.findUnique as jest.Mock).mockResolvedValue({ id: 'lead-1', email: null, contacts: [] })
       await service.addContacts('lead-1', { email: 'a@b.fr', contacts: [{ role: 'Maire', email: 'm@b.fr' }] })
       expect(prisma.amfLead.update).toHaveBeenCalledWith({ where: { id: 'lead-1' }, data: { email: 'a@b.fr' } })
       expect(prisma.amfSharedContact.createMany).toHaveBeenCalledWith({
@@ -218,9 +218,31 @@ describe('AmfService', () => {
     })
 
     it('n’écrase pas un e-mail déjà connu et accepte une liste de contacts vide', async () => {
-      ;(prisma.amfLead.findUnique as jest.Mock).mockResolvedValue({ id: 'lead-1', email: 'old@b.fr' })
+      ;(prisma.amfLead.findUnique as jest.Mock).mockResolvedValue({ id: 'lead-1', email: 'old@b.fr', contacts: [] })
       await service.addContacts('lead-1', { email: 'a@b.fr', contacts: [] })
       expect(prisma.amfLead.update).not.toHaveBeenCalled()
+      expect(prisma.amfSharedContact.createMany).not.toHaveBeenCalled()
+    })
+
+    it('ignore les contacts déjà partagés pour ce lead et les doublons de la requête', async () => {
+      ;(prisma.amfLead.findUnique as jest.Mock).mockResolvedValue({ id: 'lead-1', email: 'a@b.fr', contacts: [{ email: 'm@b.fr' }] })
+      await service.addContacts('lead-1', {
+        email: 'a@b.fr',
+        contacts: [
+          { role: 'Maire', email: 'M@b.fr' },
+          { role: 'DGS', email: 'dgs@b.fr' },
+          { role: 'DGS', email: 'dgs@b.fr' },
+        ],
+      })
+      expect(prisma.amfSharedContact.createMany).toHaveBeenCalledWith({ data: [{ leadId: 'lead-1', role: 'DGS', email: 'dgs@b.fr' }] })
+    })
+
+    it('refuse de dépasser le plafond de contacts par lead', async () => {
+      const existing = Array.from({ length: MAX_SHARED_CONTACTS_PER_LEAD }, (_, i) => ({ email: `c${i}@b.fr` }))
+      ;(prisma.amfLead.findUnique as jest.Mock).mockResolvedValue({ id: 'lead-1', email: 'a@b.fr', contacts: existing })
+      await expect(
+        service.addContacts('lead-1', { email: 'a@b.fr', contacts: [{ role: 'Maire', email: 'nouveau@b.fr' }] }),
+      ).rejects.toThrow(BadRequestException)
       expect(prisma.amfSharedContact.createMany).not.toHaveBeenCalled()
     })
 
