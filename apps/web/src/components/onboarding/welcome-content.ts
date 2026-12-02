@@ -41,7 +41,7 @@ export const OTELO_INTRO = {
         key: 'ressources',
         title: "Centre d'aide et ressources",
         description: 'Approfondissez la méthodologie et consultez la documentation.',
-        href: '/aller-plus-loin-methodologie',
+        href: '/guide',
       },
     ],
   },
