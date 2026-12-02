@@ -95,7 +95,13 @@ export default async function Resultats({ params }: SimulationPageProps) {
             <SimulationSettingsDropdown simulation={simulation} epci={epci} />
             <ScotInfoDrawer epcis={[{ code: epci.code, name: epci.name }]} />
           </div>
-          <SimulationNeedsSummary contours={contours} projection={simulation.scenario.projection} results={epciResults} epci={epciData} />
+          <SimulationNeedsSummary
+            millesime={simulation.scenario.millesime}
+            contours={contours}
+            projection={simulation.scenario.projection}
+            results={epciResults}
+            epci={epciData}
+          />
           <SimulationDemographicBadHousingSummary
             simulationId={simulation.id}
             totalFlux={epciResults.totalFlux}
@@ -104,11 +110,13 @@ export default async function Resultats({ params }: SimulationPageProps) {
           />
 
           <SimulationSecondaryVacantsAccommodationsSummary
+            millesime={simulation.scenario.millesime}
             results={epciResults}
             epci={epciData}
             renewalNeeds={epciFlowRequirementData.totals.renewalNeeds}
           />
           <SimulationAnnualsNeedsSummary
+            millesime={simulation.scenario.millesime}
             sitadelResults={sitadelResults}
             newConstructionsResults={epciFlowRequirementData}
             horizon={simulation.scenario.projection}
@@ -116,7 +124,12 @@ export default async function Resultats({ params }: SimulationPageProps) {
             epciName={epci.name}
             peakYear={epciData.peakYear}
           />
-          <SimulationDemographicParcEvolution results={flowResults} horizon={simulation.scenario.projection} peakYear={epciData.peakYear} />
+          <SimulationDemographicParcEvolution
+            millesime={simulation.scenario.millesime}
+            results={flowResults}
+            horizon={simulation.scenario.projection}
+            peakYear={epciData.peakYear}
+          />
           <SimulationBadHousing
             simulationId={simulation.id}
             horizon={simulation.scenario.projection}
@@ -146,6 +159,7 @@ export default async function Resultats({ params }: SimulationPageProps) {
           <ScotInfoDrawer epcis={simulation.epcis} label="Voir la planification territoriale du bassin d'habitat" />
         </div>
         <SimulationNeedsSummary
+          millesime={simulation.scenario.millesime}
           contours={contours}
           projection={simulation.scenario.projection}
           results={results}
@@ -159,6 +173,7 @@ export default async function Resultats({ params }: SimulationPageProps) {
         /> */}
 
         <SimulationSecondaryVacantsAccommodationsSummary
+          millesime={simulation.scenario.millesime}
           results={results}
           projection={simulation.scenario.projection}
           renewalNeeds={sumRenewalSurplus(simulation.results)}

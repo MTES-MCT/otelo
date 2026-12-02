@@ -74,8 +74,6 @@ export const chartKeyColors = {
   phC: dsfrRealColors.greenArchipel,
   phH: dsfrRealColors.yellowMoutarde,
 
-  '2010-2015': dsfrRealColors.blueEcume,
-  '2015-2021': dsfrRealColors.blueCumulus,
   '2014-2019': dsfrRealColors.greenMenthe,
   '2019-2024': dsfrRealColors.greenArchipel,
 
@@ -87,6 +85,9 @@ export const chartKeyColors = {
   housingNeeds: dsfrRealColors.pinkTuile,
   surplusHousing: dsfrRealColors.brownCafeCreme,
 } as const
+
+/** Couleurs des périodes intercensitaires, dans l'ordre chronologique : leurs bornes suivent le millésime. */
+export const rpPeriodColors = [dsfrRealColors.blueEcume, dsfrRealColors.blueCumulus] as const
 
 export const getChartColor = (chartKey: keyof typeof chartKeyColors): string => {
   return chartKeyColors[chartKey] || dsfrRealColors.blueFrance
