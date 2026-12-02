@@ -1,5 +1,6 @@
 import { tutorialAnchor } from '~/components/simulations/tutorial/tutorial-content'
 import { formatNumber } from '~/utils/format-numbers'
+import { isPeakAtBaseYear } from '~/utils/projection'
 import { sPluriel } from '~/utils/sPluriel'
 
 type SimulationVacantsSummaryProps = {
@@ -19,6 +20,7 @@ type SimulationVacantsSummaryProps = {
     postpeakTotalStock: number
   }
   projection?: number
+  millesime: string
 }
 
 export const SimulationSecondaryVacantsAccommodationsSummary = ({
@@ -26,6 +28,7 @@ export const SimulationSecondaryVacantsAccommodationsSummary = ({
   renewalNeeds,
   epci,
   projection,
+  millesime,
 }: SimulationVacantsSummaryProps) => {
   const { vacancy, secondaryAccommodation } = results
   const vacantAccomodations = Math.abs(vacancy)
@@ -33,7 +36,7 @@ export const SimulationSecondaryVacantsAccommodationsSummary = ({
   const absRenewalNeeds = Math.abs(renewalNeeds ?? 0)
   const peakYear = epci && epci.peakYear
 
-  if (peakYear === 2021) {
+  if (isPeakAtBaseYear(peakYear, millesime)) {
     return null
   }
 
@@ -56,7 +59,8 @@ export const SimulationSecondaryVacantsAccommodationsSummary = ({
               {vacancy < 0 ? 'remobiliser' : 'résorber'}
             </span>
             <span className="fr-text--bold fr-mt-2w fr-h3 fr-mb-0">
-              {vacancy < 0 ? formatNumber(vacantAccomodations) : 0} logement{sPluriel(vacantAccomodations)} vacants{' '}
+              {vacancy < 0 ? formatNumber(vacantAccomodations) : 0} logement
+              {sPluriel(vacantAccomodations)} vacants{' '}
             </span>
           </div>
         </div>
@@ -82,7 +86,8 @@ export const SimulationSecondaryVacantsAccommodationsSummary = ({
                 créer
               </span>
               <span className="fr-text--bold fr-mt-2w fr-h3 fr-mb-0">
-                {formatNumber(absRenewalNeeds)} logement{sPluriel(absRenewalNeeds)}
+                {formatNumber(absRenewalNeeds)} logement
+                {sPluriel(absRenewalNeeds)}
               </span>
               <span className="fr-text-default--grey fr-mt-2w">via la restructuration (transformation, division de logements)</span>
             </div>

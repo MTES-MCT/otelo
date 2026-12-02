@@ -117,7 +117,13 @@ export default async function SharedResultsPage({ params }: { params: Promise<{ 
     return {
       content: (
         <div key={epci.code} className="fr-container fr-flex fr-direction-column fr-flex-gap-8v">
-          <SimulationNeedsSummary contours={contours} projection={simulation.scenario.projection} results={epciResults} epci={epciData} />
+          <SimulationNeedsSummary
+            millesime={simulation.scenario.millesime}
+            contours={contours}
+            projection={simulation.scenario.projection}
+            results={epciResults}
+            epci={epciData}
+          />
           <SimulationDemographicBadHousingSummary
             simulationId={simulation.id}
             totalFlux={epciResults.totalFlux}
@@ -125,15 +131,30 @@ export default async function SharedResultsPage({ params }: { params: Promise<{ 
             epci={epciData}
             readonly
           />
-          {hasNewHousingNeeds && <SimulationSecondaryVacantsAccommodationsSummary results={epciResults} epci={epciData} />}
+          {hasNewHousingNeeds && (
+            <SimulationSecondaryVacantsAccommodationsSummary
+              millesime={simulation.scenario.millesime}
+              results={epciResults}
+              epci={epciData}
+            />
+          )}
           <SimulationAnnualsNeedsSummary
+            millesime={simulation.scenario.millesime}
             sitadelResults={sitadelResults}
             newConstructionsResults={epciFlowRequirementData}
             horizon={simulation.scenario.projection}
             hasSurplusHousing={hasSurplusHousing}
             epciName={epci.name}
+            peakYear={epciData.peakYear}
           />
-          {hasNewHousingNeeds && <SimulationDemographicParcEvolution results={flowResults} horizon={simulation.scenario.projection} />}
+          {hasNewHousingNeeds && (
+            <SimulationDemographicParcEvolution
+              millesime={simulation.scenario.millesime}
+              results={flowResults}
+              horizon={simulation.scenario.projection}
+              peakYear={epciData.peakYear}
+            />
+          )}
           <SimulationBadHousing
             simulationId={simulation.id}
             horizon={simulation.scenario.projection}
@@ -152,6 +173,7 @@ export default async function SharedResultsPage({ params }: { params: Promise<{ 
     content: (
       <div key="territory" className="fr-container-md fr-flex fr-direction-column fr-flex-gap-8v">
         <SimulationNeedsSummary
+          millesime={simulation.scenario.millesime}
           contours={contours}
           projection={simulation.scenario.projection}
           results={results}
@@ -166,7 +188,11 @@ export default async function SharedResultsPage({ params }: { params: Promise<{ 
         />
 
         {results.totalFlux > 0 && (
-          <SimulationSecondaryVacantsAccommodationsSummary results={results} projection={simulation.scenario.projection} />
+          <SimulationSecondaryVacantsAccommodationsSummary
+            millesime={simulation.scenario.millesime}
+            results={results}
+            projection={simulation.scenario.projection}
+          />
         )}
         <SimulationEpcisDetails simulation={simulation} />
       </div>

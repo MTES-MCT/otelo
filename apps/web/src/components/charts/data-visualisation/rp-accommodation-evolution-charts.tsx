@@ -5,7 +5,7 @@ import { FC } from 'react'
 import type { TooltipContentProps } from 'recharts'
 import { Bar, BarChart, CartesianGrid, Label, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { tss } from 'tss-react'
-import { getChartColor } from '~/components/charts/data-visualisation/colors'
+import { getChartColor, rpPeriodColors } from '~/components/charts/data-visualisation/colors'
 import { DATA_TYPE_OPTIONS } from '~/components/data-visualisation/select-data-type'
 import { TAccommodationEvolution } from '~/schemas/accommodation-evolution'
 import { formatNumber } from '~/utils/format-numbers'
@@ -120,9 +120,9 @@ export const RPAccommodationEvolutionChart: FC<RPAccommodationEvolutionChart> = 
 
   const customBarLegend = () => (
     <div className={classes.legend}>
-      {periods.map((p) => (
+      {periods.map((p, index) => (
         <div key={p} className={classes.legendItem}>
-          <span className={classes.legendColorBox} style={{ backgroundColor: getChartColor(p as Parameters<typeof getChartColor>[0]) }} />
+          <span className={classes.legendColorBox} style={{ backgroundColor: rpPeriodColors[index % rpPeriodColors.length] }} />
           <span className={classes.legendLabel}>{p}</span>
         </div>
       ))}
@@ -201,8 +201,8 @@ export const RPAccommodationEvolutionChart: FC<RPAccommodationEvolutionChart> = 
               </XAxis>
               <YAxis width="auto" tickFormatter={formatNumber} />
               <Tooltip content={customBarTooltip} />
-              {periods.map((p) => (
-                <Bar key={p} dataKey={p} name={p} fill={getChartColor(p as Parameters<typeof getChartColor>[0])} />
+              {periods.map((p, index) => (
+                <Bar key={p} dataKey={p} name={p} fill={rpPeriodColors[index % rpPeriodColors.length]} />
               ))}
             </BarChart>
           </ResponsiveContainer>

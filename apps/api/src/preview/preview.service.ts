@@ -36,7 +36,6 @@ const SCENARIO_DEFAULTS = {
   b15_taux_reallocation: 90,
   b17_motif: 'Tout' as const,
   b2_scenario: 'Central_C',
-  millesime: '2021',
   projection: 2030,
   source_b11: ESourceB11.RP,
   source_b14: 'Filo' as const,

@@ -3,6 +3,7 @@ import { ChartDownloadWrapper } from '~/components/charts/chart-download-wrapper
 import { SimulationAnnualsNeedsDropdownSummary } from '~/components/simulations/results/annual-needs/simulation-annual-needs-dropdown-summary'
 import { tutorialAnchor } from '~/components/simulations/tutorial/tutorial-content'
 import { TFlowRequirementChartData, TSitadelData } from '~/schemas/results'
+import { isPeakAtBaseYear } from '~/utils/projection'
 
 type SimulationAnnualsNeedsSummaryProps = {
   sitadelResults: TSitadelData
@@ -11,6 +12,7 @@ type SimulationAnnualsNeedsSummaryProps = {
   hasSurplusHousing: boolean
   epciName: string
   peakYear?: number
+  millesime: string
 }
 
 export const SimulationAnnualsNeedsSummary = ({
@@ -20,8 +22,9 @@ export const SimulationAnnualsNeedsSummary = ({
   hasSurplusHousing,
   epciName,
   peakYear,
+  millesime,
 }: SimulationAnnualsNeedsSummaryProps) => {
-  if (peakYear === 2021) {
+  if (isPeakAtBaseYear(peakYear, millesime)) {
     return null
   }
   return (

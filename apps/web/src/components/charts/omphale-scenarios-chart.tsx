@@ -3,7 +3,7 @@
 import { fr } from '@codegouvfr/react-dsfr'
 import Alert from '@codegouvfr/react-dsfr/Alert'
 import Button from '@codegouvfr/react-dsfr/Button'
-import { parseAsArrayOf, parseAsString, useQueryState, useQueryStates } from 'nuqs'
+import { parseAsArrayOf, parseAsString, useQueryStates } from 'nuqs'
 import React, { FC, useCallback, useEffect, useState } from 'react'
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { NameType, Payload as TooltipPayload, ValueType } from 'recharts/types/component/DefaultTooltipContent'
@@ -18,6 +18,7 @@ import { DemographicSettingsSelectEpci } from '~/components/simulations/settings
 import { tutorialAnchor } from '~/components/simulations/tutorial/tutorial-content'
 import { ReadingKey } from '~/components/ui/reading-key'
 import { useChartTerritory } from '~/hooks/use-chart-territory'
+import { useCurrentMillesime } from '~/hooks/use-data-pack-versions'
 import { useDemographicEvolutionCustom } from '~/hooks/use-demographic-evolution-custom'
 import { useEpcis } from '~/hooks/use-epcis'
 import { TOmphaleDemographicEvolution, TOmphaleEvolution } from '~/schemas/demographic-evolution'
@@ -121,7 +122,7 @@ const OmphaleScenariosTooltip = ({
   payload?: TooltipPayload<ValueType, NameType>[]
   basePopulation: TOmphaleEvolution
 }) => {
-  const [millesime] = useQueryState('millesime')
+  const millesime = useCurrentMillesime()
   const { classes } = useStyles()
   if (!active || !payload?.length) return null
   return (
@@ -164,7 +165,7 @@ export const OmphaleScenariosChart: FC<DemographicEvolutionChartProps> = ({
   fragileEpciCodes = [],
 }) => {
   const { classes } = useStyles()
-  const [millesime] = useQueryState('millesime')
+  const millesime = useCurrentMillesime()
 
   const [queryStates, setQueryStates] = useQueryStates({
     omphale: parseAsString,
@@ -230,7 +231,7 @@ export const OmphaleScenariosChart: FC<DemographicEvolutionChartProps> = ({
     )
   }
 
-  const basePopulation = chartData.find((item) => item.year === Number(millesime || '2021'))
+  const basePopulation = chartData.find((item) => item.year === Number(millesime))
   const popEvolution = chartData.find((item) => item.year === Number(period))
   const formattedOmphale = queryStates.omphale?.replace('Central_', 'central').replace('PB_', 'pb').replace('PH_', 'ph')
   const basePopulationValue = isUsingCustomData ? basePopulation?.custom : basePopulation?.[formattedOmphale as keyof typeof basePopulation]
@@ -257,7 +258,7 @@ export const OmphaleScenariosChart: FC<DemographicEvolutionChartProps> = ({
   useEffect(() => {
     // Le pic de la courbe agrégée n'est le pic d'aucun EPCI : on laisse `peakYear` tel quel.
     if (isAggregated) return
-    const validPeakYear = maxYear && maxYear > Number(millesime || '2021') ? maxYear : null
+    const validPeakYear = millesime && maxYear && maxYear > Number(millesime) ? maxYear : null
     savePeakYear(validPeakYear)
   }, [isAggregated, maxYear, millesime, savePeakYear])
 
@@ -359,7 +360,7 @@ export const OmphaleScenariosChart: FC<DemographicEvolutionChartProps> = ({
             ))}
 
             <ReferenceLine
-              x={Number(millesime || '2021')}
+              x={millesime ? Number(millesime) : undefined}
               stroke="#888"
               strokeDasharray="6 3"
               label={(props) => {
@@ -397,8 +398,8 @@ export const OmphaleScenariosChart: FC<DemographicEvolutionChartProps> = ({
       {queryStates.omphale && (
         <ReadingKey className="fr-mt-4w">
           Le nombre de ménages {evol >= 0 ? 'augmentera' : 'diminuera'} de <strong>{formatNumber(Math.round(Math.abs(evol)))}</strong> entre{' '}
-          {millesime || '2021'} et {period}.
-          {maxYear && maxYear > Number(millesime || '2021') && (
+          {millesime} et {period}.
+          {millesime && maxYear && maxYear > Number(millesime) && (
             <>
               <br />
               Le pic de ménages sera atteint <strong>{maxYear < 2050 ? `en ${maxYear}` : `après ${maxYear}`}</strong>.

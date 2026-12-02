@@ -5,10 +5,12 @@ import { SimulationResultPresentationHighlight } from '~/components/simulations/
 import { ColoredEpciData, EpciData, SimulationNeedsSummaryMap } from '~/components/simulations/results/summary/simulation-needs-summary-map'
 import { tutorialAnchor } from '~/components/simulations/tutorial/tutorial-content'
 import { formatNumber } from '~/utils/format-numbers'
+import { isPeakAtBaseYear } from '~/utils/projection'
 import styles from './simulation-needs-summary.module.css'
 
 type SimulationNeedsSummaryProps = {
   projection: number
+  millesime: string
   results: {
     badQuality: number
     total: number
@@ -39,7 +41,14 @@ type SimulationNeedsSummaryProps = {
   contours?: EpciData[]
 }
 
-export const SimulationNeedsSummary = async ({ projection, results, epci, epcis, contours = [] }: SimulationNeedsSummaryProps) => {
+export const SimulationNeedsSummary = async ({
+  projection,
+  millesime,
+  results,
+  epci,
+  epcis,
+  contours = [],
+}: SimulationNeedsSummaryProps) => {
   const { total } = results
   const { postpeakTotalStock, peakYear } = epci ?? {}
   const hasNewHousingNeeds = total > 0
@@ -96,7 +105,7 @@ export const SimulationNeedsSummary = async ({ projection, results, epci, epcis,
           )}
           {!!epci && epci.peakYear < projection && postpeakTotalStock && (
             <div className="fr-mb-2w" {...tutorialAnchor('results-peak-year')}>
-              {peakYear === 2021 ? (
+              {isPeakAtBaseYear(peakYear, millesime) ? (
                 <p className="fr-text--sm">
                   Le scénario démographique choisi conduit le territoire à atteindre son pic de ménages dès&nbsp;
                   <span className="fr-text--bold">{peakYear}</span>. La production d’une offre de logements neufs à partir de cette date
