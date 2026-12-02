@@ -154,3 +154,28 @@
   margin: 0;
   padding: 0;
 }
+
+/* Résultat final de la synthèse : mis en avant par la graisse et la taille, pas seulement la couleur. */
+.highlighted {
+  color: var(--text-title-blue-france);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/* Volume qui vient de changer : fond discret, sans connotation positive ni négative. */
+.updated {
+  animation: value-updated 1.6s ease-out;
+}
+
+@keyframes value-updated {
+  0%,
+  40% {
+    background-color: var(--background-contrast-yellow-tournesol);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .updated {
+    animation-timing-function: steps(1, end);
+  }
+}

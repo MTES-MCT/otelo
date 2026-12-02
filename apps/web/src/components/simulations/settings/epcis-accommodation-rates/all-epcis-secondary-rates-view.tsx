@@ -5,6 +5,7 @@ import { useEpcisRates } from '~/app/(authenticated)/simulation/(creation)/(rate
 import { CreateAllSecondaryAccommodationRateInput } from '~/components/simulations/settings/create-all-secondary-accommodation-rate-input'
 import { PeakYearHorizonAlert } from '~/components/simulations/settings/peak-year-horizon-alert'
 import { ChoiceHelpButton } from '~/components/simulations/tutorial/tutorial-button'
+import { tutorialAnchor } from '~/components/simulations/tutorial/tutorial-content'
 import { useCreationPeakYears } from '~/hooks/use-simulation-peak-years'
 import { AggregatedSecondaryParcsComparisonChart } from './aggregated-secondary-parc-comparison-chart'
 
@@ -39,7 +40,11 @@ export const AllEpcisSecondaryRatesView: FC<AllEpcisSecondaryRatesViewProps> = (
               Le taux de <strong>résidences secondaires</strong> moyen observé sur l&apos;ensemble du territoire s&apos;élève à{' '}
               <strong>{(averageTxRS * 100).toFixed(2).replace('.', ',')} %</strong>.
             </p>
-            <div className="fr-flex fr-direction-column fr-flex-gap-6v fr-justify-content-space-between">
+            {/* Même ancre que la vue par EPCI : sans elle, « Comment faire mon choix ? » n'avait rien à montrer. */}
+            <div
+              className="fr-flex fr-direction-column fr-flex-gap-6v fr-justify-content-space-between"
+              {...tutorialAnchor('secondary-rate')}
+            >
               <CreateAllSecondaryAccommodationRateInput epcis={epcis} />
               <AggregatedSecondaryParcsComparisonChart targetYear={targetYear} />
             </div>

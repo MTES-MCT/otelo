@@ -1,7 +1,9 @@
 'use client'
 
+import schemaMethodologie from '@assets/img/onboarding/schema-methodologie-otelo.png'
 import { createModal } from '@codegouvfr/react-dsfr/Modal'
 import { useIsModalOpen } from '@codegouvfr/react-dsfr/Modal/useIsModalOpen'
+import Image from 'next/image'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { parseAsString, useQueryState } from 'nuqs'
 import { useEffect, useRef, useState } from 'react'
@@ -9,6 +11,7 @@ import { trackEvent } from '~/lib/tracking'
 import { isWelcomeDone, markWelcomeDone } from './tutorial-progress'
 import { useTutorialRequirement } from './use-tutorial-requirement'
 import { OTELO_INTRO } from './welcome-content'
+import styles from './welcome-modal.module.css'
 
 /** Première étape de la création : c'est là que l'utilisateur entre dans le paramétrage. */
 const CREATION_FIRST_STEP_PATH = '/simulation/choix-du-territoire'
@@ -145,13 +148,15 @@ export function OteloWelcomeModal() {
   return (
     <WelcomeModal.Component
       title={OTELO_INTRO.title}
-      size="medium"
+      size="large"
       buttons={
         isMandatory
           ? [
               {
                 priority: 'primary',
                 children: OTELO_INTRO.startLabel,
+                iconId: 'fr-icon-arrow-right-line',
+                iconPosition: 'right',
                 // Les bulles partent d'elles-mêmes à la fermeture : `?tuto=1` en lancerait un second jeu.
                 onClick: () => trackEvent({ action: 'presentation otelo', category: 'Aide', name: 'commencer (obligatoire)' }),
               },
@@ -165,6 +170,8 @@ export function OteloWelcomeModal() {
               {
                 priority: 'primary',
                 children: OTELO_INTRO.startLabel,
+                iconId: 'fr-icon-arrow-right-line',
+                iconPosition: 'right',
                 onClick: () => {
                   trackEvent({ action: 'presentation otelo', category: 'Aide', name: 'commencer' })
                   void setTuto('1')
@@ -173,10 +180,42 @@ export function OteloWelcomeModal() {
             ]
       }
     >
-      {OTELO_INTRO.paragraphs.map((paragraph) => (
-        // Fragment HTML écrit dans `welcome-content.ts`, jamais reçu de l'extérieur.
-        <p key={paragraph} dangerouslySetInnerHTML={{ __html: paragraph }} />
-      ))}
+      {/* Fragments HTML écrits dans `welcome-content.ts`, jamais reçus de l'extérieur. */}
+      <section className={styles.scenario}>
+        <h2 className="fr-h6 fr-mb-1w">{OTELO_INTRO.scenario.title}</h2>
+        <p>{OTELO_INTRO.scenario.description}</p>
+        <p className={styles.result}>{OTELO_INTRO.scenario.result}</p>
+        <p className="fr-mb-0">{OTELO_INTRO.scenario.note}</p>
+      </section>
+      <h2 className="fr-h6 fr-mb-1w">{OTELO_INTRO.methodology.title}</h2>
+      <p dangerouslySetInnerHTML={{ __html: OTELO_INTRO.methodology.description }} />
+      <Image
+        className={styles.diagram}
+        src={schemaMethodologie}
+        alt={OTELO_INTRO.methodology.diagramAlt}
+        sizes="(max-width: 62em) 100vw, 820px"
+      />
+      <h2 className="fr-h6 fr-mb-1w">{OTELO_INTRO.resources.title}</h2>
+      <ul className={styles.resources}>
+        {OTELO_INTRO.resources.items.map((resource) => (
+          <li key={resource.key} className={resource.key === 'guide' ? `${styles.resource} ${styles.highlighted}` : styles.resource}>
+            {resource.href ? (
+              <a
+                className={styles.resourceTitle}
+                href={resource.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={`${resource.title} - nouvelle fenêtre`}
+              >
+                {resource.title}
+              </a>
+            ) : (
+              <strong className={styles.resourceTitle}>{resource.title}</strong>
+            )}
+            <p className="fr-text--sm fr-mb-0">{resource.description}</p>
+          </li>
+        ))}
+      </ul>
     </WelcomeModal.Component>
   )
 }
