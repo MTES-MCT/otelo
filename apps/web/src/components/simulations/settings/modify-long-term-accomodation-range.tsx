@@ -2,6 +2,7 @@ import { Range } from '@codegouvfr/react-dsfr/Range'
 import { FC } from 'react'
 import { useSimulationSettings } from '~/app/(authenticated)/simulation/[id]/modifier/(demographic-modification)/simulation-scenario-modification-provider'
 import { useAccommodationRatesByEpci } from '~/hooks/use-accommodation-rate-epci'
+import { useModifyLongTermVacancyRemobilisation } from '~/hooks/use-long-term-vacancy-remobilisation'
 import { useModifyPeakYears } from '~/hooks/use-simulation-peak-years'
 import { LongTermVacancyReadingKey } from './long-term-vacancy-texts'
 
@@ -14,6 +15,7 @@ export const ModifyLongTermAccomodationRange: FC<ModifyLongTermAccomodationRange
   const { simulationSettings, updateRates } = useSimulationSettings()
   const { data: originalRatesData } = useAccommodationRatesByEpci([epci], simulationSettings.millesime)
   const { peakYears } = useModifyPeakYears()
+  const remobilisedCount = useModifyLongTermVacancyRemobilisation(epci, Boolean(simulationSettings.b2_scenario))
 
   const currentRates = simulationSettings.epciScenarios[epci]
   const originalLongTermVacancyRate = originalRatesData?.[epci]?.longTermVacancyRate || 0
@@ -61,7 +63,12 @@ export const ModifyLongTermAccomodationRange: FC<ModifyLongTermAccomodationRange
           }}
         />
       </div>
-      <LongTermVacancyReadingKey territoryLabel={epciName} projectedRate={projectedRate} targetYear={targetYear} />
+      <LongTermVacancyReadingKey
+        territoryLabel={epciName}
+        projectedRate={projectedRate}
+        targetYear={targetYear}
+        remobilisedCount={remobilisedCount}
+      />
     </>
   )
 }

@@ -205,16 +205,9 @@ const buildCreationContent = ({ millesime }: TutorialContext): Partial<Record<Wi
 
   // Les deux onglets partagent le sélecteur « Territoire affiché » : `visibleWith` choisit la
   // bulle de l'onglet ouvert, chacun ne montant que son propre sélecteur de scénario.
+  // L'ordre suit la lecture de la page : le graphique, son sélecteur, puis le lien vers
+  // l'infographie posé sous la carte — l'ouvrir en premier faisait commencer l'aide par le bas.
   'parametrages-demographique': [
-    {
-      anchor: 'infographie-link',
-      visibleWith: 'population-select',
-      title: 'Mieux comprendre la dynamique du territoire',
-      description:
-        "<strong>L'Infographie peut être utile tout au long du parcours Otelo.</strong> Elle rassemble des données de cadrage sur les évolutions passées de votre territoire et peut vous aider à approfondir votre lecture si une projection vous surprend ou si vous souhaitez la confronter à des tendances plus anciennes.",
-      side: 'top',
-      align: 'start',
-    },
     {
       anchor: 'population-chart',
       title: 'Comparer les trajectoires projetées',
@@ -230,6 +223,15 @@ const buildCreationContent = ({ millesime }: TutorialContext): Partial<Record<Wi
       description:
         "Vous pouvez afficher le graphique pour chaque EPCI ou pour l'ensemble du territoire afin de comparer leurs trajectoires. <strong>Le scénario de population que vous sélectionnez s'applique toutefois à l'ensemble des EPCI de votre étude.</strong> Changer le territoire affiché ne change donc pas votre paramétrage.",
       side: 'left',
+      align: 'start',
+    },
+    {
+      anchor: 'infographie-link',
+      visibleWith: 'population-select',
+      title: 'Mieux comprendre la dynamique du territoire',
+      description:
+        "<strong>L'Infographie peut être utile tout au long du parcours Otelo.</strong> Elle rassemble des données de cadrage sur les évolutions passées de votre territoire et peut vous aider à approfondir votre lecture si une projection vous surprend ou si vous souhaitez la confronter à des tendances plus anciennes.",
+      side: 'top',
       align: 'start',
     },
     {

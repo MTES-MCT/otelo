@@ -1,6 +1,7 @@
 import { Range } from '@codegouvfr/react-dsfr/Range'
 import { FC } from 'react'
 import { useEpcisRates } from '~/app/(authenticated)/simulation/(creation)/(rates-provider)/rates-provider'
+import { useCreationLongTermVacancyRemobilisation } from '~/hooks/use-long-term-vacancy-remobilisation'
 import { useCreationPeakYears } from '~/hooks/use-simulation-peak-years'
 import { LongTermVacancyReadingKey } from './long-term-vacancy-texts'
 
@@ -17,6 +18,7 @@ export const CreateLongTermAccomodationRange: FC<CreateLongTermAccomodationRange
   const targetYear = isPeakBeforeProjection ? epciPeakYear : projection
 
   const { defaultRates, rates, updateRates } = useEpcisRates()
+  const remobilisedCount = useCreationLongTermVacancyRemobilisation(epci)
   const currentRates = rates[epci]
   const defaultEpciRates = defaultRates[epci]
 
@@ -61,7 +63,12 @@ export const CreateLongTermAccomodationRange: FC<CreateLongTermAccomodationRange
           }}
         />
       </div>
-      <LongTermVacancyReadingKey territoryLabel={epciName} projectedRate={projectedRate} targetYear={targetYear} />
+      <LongTermVacancyReadingKey
+        territoryLabel={epciName}
+        projectedRate={projectedRate}
+        targetYear={targetYear}
+        remobilisedCount={remobilisedCount}
+      />
     </>
   )
 }
