@@ -66,7 +66,7 @@ export const ScenarioEstimation: FC<ScenarioEstimationProps> = ({
   isScopedEpciExcluded,
   rowDetails,
 }) => {
-  const { currentIndex, currentStep, flow, steps } = useWizardStep()
+  const { currentStep, flow, furthestIndex } = useWizardStep()
 
   // Sans chiffre à afficher, choisir la portée n'aurait pas d'effet visible.
   const scopeSelector = breakdown !== null && epciOptions.length > 1 && (
@@ -101,7 +101,7 @@ export const ScenarioEstimation: FC<ScenarioEstimationProps> = ({
   }
 
   const currentSlug = currentStep?.slug
-  const sections = buildScenarioSections(breakdown, { currentSlug, flow, isPastLastStep: currentIndex === steps.length })
+  const sections = buildScenarioSections(breakdown, { currentSlug, flow, furthestIndex })
   const hasFootnote = sections.some((section) => section.rows.some((row) => row.footnote))
 
   return (

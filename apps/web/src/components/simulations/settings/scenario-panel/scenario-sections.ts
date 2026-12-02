@@ -16,6 +16,7 @@ import { getStepIndex, getStepsForFlow, WizardFlow, WizardStepSlug } from '~/com
  *
  * Règles communes :
  * - une ligne n'apparaît qu'une fois son étape atteinte : rien n'est annoncé avant d'être calculable ;
+ *   revenir sur une étape précédente ne la masque pas, ses hypothèses restant prises en compte ;
  * - une contribution conditionnelle (hausse ou baisse) n'apparaît que si elle compte au moins un
  *   logement : selon le sens d'évolution, elle passe d'elle-même du bloc 2 au bloc 3 ;
  * - un bloc garde son titre même quand il ne compte rien, et affiche 0 dès qu'il est calculé ;
@@ -178,17 +179,19 @@ export type ScenarioSection = {
 }
 
 type ScenarioContext = {
+  /** Étape affichée : ses lignes sont signalées « en cours ». */
   currentSlug: WizardStepSlug | undefined
   flow: WizardFlow
-  /** Récapitulatif final : toutes les étapes sont atteintes. */
-  isPastLastStep?: boolean
+  /**
+   * Rang de l'étape la plus avancée déjà atteinte (`useWizardStep`). Revenir en arrière ne masque
+   * pas les lignes des étapes suivantes : leurs hypothèses sont renseignées et entrent dans le calcul.
+   */
+  furthestIndex: number
 }
 
-const isStepReached = (step: WizardStepSlug, { currentSlug, flow, isPastLastStep }: ScenarioContext): boolean => {
-  if (isPastLastStep) return true
-  const currentIndex = getStepIndex(currentSlug, flow)
+const isStepReached = (step: WizardStepSlug, { flow, furthestIndex }: ScenarioContext): boolean => {
   const stepIndex = getStepIndex(step, flow)
-  return currentIndex >= 0 && stepIndex >= 0 && stepIndex <= currentIndex
+  return stepIndex >= 0 && stepIndex <= furthestIndex
 }
 
 const getStepLabel = (step: WizardStepSlug, flow: WizardFlow): string =>
