@@ -124,6 +124,7 @@ export function OteloWelcomeModal() {
     <WelcomeModal.Component
       title={OTELO_INTRO.title}
       size="large"
+      className={styles.modal}
       buttons={
         isMandatory
           ? [
@@ -164,7 +165,21 @@ export function OteloWelcomeModal() {
       </section>
       <h2 className="fr-h6 fr-mb-1w">{OTELO_INTRO.methodology.title}</h2>
       <p dangerouslySetInnerHTML={{ __html: OTELO_INTRO.methodology.description }} />
-      <Image className={styles.diagram} src={schemaMethodologie} alt={OTELO_INTRO.methodology.diagramAlt} unoptimized />
+      {/* Vectoriel servi tel quel : ouvert dans un onglet, il s'adapte à la fenêtre sans perte. */}
+      <figure className={styles.diagram}>
+        <Image src={schemaMethodologie} alt={OTELO_INTRO.methodology.diagramAlt} unoptimized />
+        <figcaption>
+          <a
+            className="fr-link fr-link--sm"
+            href={schemaMethodologie.src}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={`${OTELO_INTRO.methodology.diagramLinkLabel} - nouvelle fenêtre`}
+          >
+            {OTELO_INTRO.methodology.diagramLinkLabel}
+          </a>
+        </figcaption>
+      </figure>
       <h2 className="fr-h6 fr-mb-1w">{OTELO_INTRO.resources.title}</h2>
       <ul className={styles.resources}>
         {OTELO_INTRO.resources.items.map((resource) => (
