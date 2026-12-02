@@ -23,8 +23,9 @@ export const getDemographicScenarioLabel = (omphale: string | null | undefined):
   return populationLabel && householdsLabel ? `${populationLabel} – ${householdsLabel}` : null
 }
 
-const formatTargetRate = (rate: number | null | undefined): string | null =>
-  rate == null ? null : `Taux cible : ${(rate * 100).toFixed(2).replace('.', ',')} %`
+const formatRate = (rate: number) => `${(rate * 100).toFixed(2).replace('.', ',')} %`
+
+const formatTargetRate = (rate: number | null | undefined): string | null => (rate == null ? null : `Taux cible : ${formatRate(rate)}`)
 
 /**
  * Taux cibles d'un seul EPCI : sur l'ensemble du territoire, chaque EPCI garde le sien.
@@ -32,9 +33,11 @@ const formatTargetRate = (rate: number | null | undefined): string | null =>
  */
 export const buildScenarioRowDetails = (
   omphale: string | null | undefined,
-  rates: { longTermVacancyRate?: number; txRS?: number; txRs?: number } | null | undefined,
+  rates: { shortTermVacancyRate?: number; longTermVacancyRate?: number; txRS?: number; txRs?: number } | null | undefined,
 ): ScenarioRowDetails => ({
   demographicScenario: getDemographicScenarioLabel(omphale),
+  // La vacance de courte durée n'est pas paramétrable : son taux est maintenu à sa valeur observée.
+  shortTermVacancyRate: formatTargetRate(rates?.shortTermVacancyRate),
   longTermVacancyRate: formatTargetRate(rates?.longTermVacancyRate),
   secondaryResidenceRate: formatTargetRate(rates?.txRS ?? rates?.txRs),
 })
@@ -65,7 +68,8 @@ export const ScenarioEstimation: FC<ScenarioEstimationProps> = ({
 }) => {
   const { currentIndex, currentStep, flow, steps } = useWizardStep()
 
-  const scopeSelector = epciOptions.length > 1 && (
+  // Sans chiffre à afficher, choisir la portée n'aurait pas d'effet visible.
+  const scopeSelector = breakdown !== null && epciOptions.length > 1 && (
     <Select
       className={styles.scopeSelect}
       label="Afficher les résultats pour"
@@ -90,12 +94,7 @@ export const ScenarioEstimation: FC<ScenarioEstimationProps> = ({
     </>
   )
 
-  // Un paramétrage démographique non fait ne vaut pas une estimation à zéro : on annonce ce qui manque.
-  if (!breakdown) {
-    return renderMessage('Choisissez une projection de population puis de ménages pour afficher votre estimation.')
-  }
-
-  // Même principe pour un EPCI que le moteur écarte : une colonne de zéros se lirait comme une
+  // Un EPCI que le moteur écarte : une colonne de zéros se lirait comme une
   // absence de besoin plutôt que comme une exclusion du calcul.
   if (isScopedEpciExcluded) {
     return renderMessage("Cet EPCI n'a pas de besoin en constructions neuves sur la période : il est écarté du total du territoire.")
@@ -103,16 +102,23 @@ export const ScenarioEstimation: FC<ScenarioEstimationProps> = ({
 
   const currentSlug = currentStep?.slug
   const sections = buildScenarioSections(breakdown, { currentSlug, flow, isPastLastStep: currentIndex === steps.length })
-  const hasFootnote = sections.some((section) => section.rows.some((row) => row.footnote && row.value !== null))
+  const hasFootnote = sections.some((section) => section.rows.some((row) => row.footnote))
 
   return (
     <>
       {scopeSelector}
+      {/* Un paramétrage démographique non fait ne vaut pas une estimation à zéro : les blocs sont annoncés, sans chiffre. */}
+      {!breakdown && (
+        <p className="fr-text--sm fr-text-mention--grey fr-mb-0">
+          Votre estimation s'affichera une fois la projection de population puis de ménages choisie.
+        </p>
+      )}
       <div className={classNames(styles.sections, { [styles.stale]: isStale })} aria-busy={isStale}>
         {sections.map((section) => (
           <ScenarioSectionBlock
-            // Remonté à chaque étape : le bloc en cours de paramétrage s'ouvre de lui-même.
-            key={`${section.key}-${currentSlug}`}
+            // Remonté à chaque étape : le bloc en cours de paramétrage s'ouvre de lui-même. Remonté aussi au
+            // changement de portée, pour que seules les valeurs modifiées par le paramétrage soient signalées.
+            key={`${section.key}-${currentSlug}-${scopedEpciCode ?? 'all'}`}
             section={section}
             defaultOpen={section.isEditing || section.key === 'housingToFind'}
             renderRowDetail={(row) => (row.detail ? rowDetails[row.detail] : null)}

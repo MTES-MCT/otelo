@@ -35,19 +35,14 @@ export const CreationScenarioPanel: FC = () => {
   const showsPeriod = hasReached('cadrage-temporel') && Boolean(projection)
   const showsTerritory = epciOptions.length > 0
 
-  if (!showsPeriod && !showsTerritory) {
-    return <ScenarioPanel anchor="scenario-panel" />
-  }
-
   const displayedEpciCode = scopedEpciCode ?? (epciOptions.length === 1 ? epciOptions[0].code : null)
   const rowDetails = buildScenarioRowDetails(omphale, displayedEpciCode ? rates[displayedEpciCode] : null)
 
   const renderEstimation = () => {
-    if (!showsEstimation) return null
-
     const commonProps = { epciOptions, onScopeChange: setScope, rowDetails, scopedEpciCode }
 
-    if (!hasDemographicChoice) {
+    // Les blocs sont annoncés dès le début du parcours, sans chiffre tant que la démographie n'est pas choisie.
+    if (!showsEstimation || !hasDemographicChoice) {
       return <ScenarioEstimation breakdown={null} isStale={false} {...commonProps} />
     }
 

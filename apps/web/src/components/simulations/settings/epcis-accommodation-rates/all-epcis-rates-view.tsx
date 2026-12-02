@@ -7,6 +7,7 @@ import { CreateAllEpcisAccommodationRange } from '~/components/simulations/setti
 import { LongTermVacancyQuestion } from '~/components/simulations/settings/long-term-vacancy-texts'
 import { PeakYearHorizonAlert } from '~/components/simulations/settings/peak-year-horizon-alert'
 import { ChoiceHelpButton } from '~/components/simulations/tutorial/tutorial-button'
+import { tutorialAnchor } from '~/components/simulations/tutorial/tutorial-content'
 import { useCreationPeakYears } from '~/hooks/use-simulation-peak-years'
 import { AggregatedParcsComparisonChart } from './aggregated-parc-comparison-chart'
 
@@ -46,13 +47,19 @@ export const AllEpcisRatesView: FC = () => {
                 observedRate={averageLongTermRate}
                 targetYear={targetYear}
               />
-              <CreateAllEpcisAccommodationRange targetYear={targetYear} />
+              {/* Mêmes ancres que la vue par EPCI : sans elles, « Comment faire mon choix ? » n'avait rien à montrer. */}
+              <div {...tutorialAnchor('long-term-vacancy-input')}>
+                <CreateAllEpcisAccommodationRange targetYear={targetYear} />
+              </div>
             </>
           )}
         </div>
       </div>
       {!isLockedByMillesime && (
-        <div className="fr-flex fr-direction-column fr-flex-gap-6v fr-justify-content-space-between">
+        <div
+          className="fr-flex fr-direction-column fr-flex-gap-6v fr-justify-content-space-between"
+          {...tutorialAnchor('vacancy-parc-chart')}
+        >
           <AggregatedParcsComparisonChart targetYear={targetYear} />
         </div>
       )}
