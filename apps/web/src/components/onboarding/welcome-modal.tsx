@@ -1,6 +1,6 @@
 'use client'
 
-import schemaMethodologie from '@assets/img/onboarding/schema-methodologie-otelo.png'
+import schemaMethodologie from '@assets/img/onboarding/schema-methodologie-otelo.svg'
 import { createModal } from '@codegouvfr/react-dsfr/Modal'
 import { useIsModalOpen } from '@codegouvfr/react-dsfr/Modal/useIsModalOpen'
 import Image from 'next/image'
@@ -193,7 +193,7 @@ export function OteloWelcomeModal() {
         className={styles.diagram}
         src={schemaMethodologie}
         alt={OTELO_INTRO.methodology.diagramAlt}
-        sizes="(max-width: 62em) 100vw, 820px"
+        unoptimized
       />
       <h2 className="fr-h6 fr-mb-1w">{OTELO_INTRO.resources.title}</h2>
       <ul className={styles.resources}>
