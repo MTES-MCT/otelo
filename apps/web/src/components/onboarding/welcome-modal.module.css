@@ -39,9 +39,12 @@
 
 .resourceTitle {
   color: var(--text-title-blue-france);
-  display: block;
   font-weight: 700;
   margin-bottom: 0.5rem;
+}
+
+.resourceTitle a {
+  color: inherit;
 }
 
 @media (max-width: 48em) {
