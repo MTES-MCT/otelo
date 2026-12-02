@@ -3,7 +3,13 @@
 import { usePathname } from 'next/navigation'
 import { parseAsInteger, useQueryStates } from 'nuqs'
 import { FC, useCallback, useEffect, useMemo, useRef } from 'react'
-import { bubbleKey, hasSeenEveryCreationStep, isBubbleSeen, isWelcomeDone, markBubbleSeen } from '~/components/onboarding/tutorial-progress'
+import {
+  bubbleKey,
+  hasSeenEveryCreationStep,
+  isBubbleSeen,
+  isWelcomeSettled,
+  markBubbleSeen,
+} from '~/components/onboarding/tutorial-progress'
 import { useTutorialRequirement } from '~/components/onboarding/use-tutorial-requirement'
 import { CREATION_STEPS, getFlowFromPathname, getSlugFromPathname } from '../settings/wizard-steps'
 import { getCreationTutorialSteps } from './tutorial-content'
@@ -35,7 +41,7 @@ const isScreenBusy = (): boolean =>
  */
 export const MandatoryCreationTutorial: FC = () => {
   const pathname = usePathname()
-  const { isRequired, markCompleted, userId } = useTutorialRequirement()
+  const { isRequired, isWelcomeDue, markCompleted, userId } = useTutorialRequirement()
   const [{ millesime, projection }] = useQueryStates({ millesime: parseAsInteger, projection: parseAsInteger })
   const slug = getFlowFromPathname(pathname) === 'creation' ? getSlugFromPathname(pathname) : undefined
   const steps = useMemo(() => (slug ? getCreationTutorialSteps(slug, { millesime, projection }) : undefined), [slug, millesime, projection])
@@ -65,7 +71,7 @@ export const MandatoryCreationTutorial: FC = () => {
 
     const tick = () => {
       // Sur la première étape, la présentation d'Otelo passe avant les bulles.
-      if (isScreenBusy() || (slug === FIRST_SLUG && !isWelcomeDone(userId))) {
+      if (isScreenBusy() || (slug === FIRST_SLUG && isWelcomeDue && !isWelcomeSettled(userId))) {
         return
       }
       const hasStarted = start({ isSeen: (index) => isBubbleSeen(userId, bubbleKey(slug, index)), mandatory: true })
@@ -82,7 +88,7 @@ export const MandatoryCreationTutorial: FC = () => {
     tick()
     const timer = setInterval(tick, WATCH_INTERVAL_MS)
     return () => clearInterval(timer)
-  }, [isRequired, userId, slug, steps, start, markCompleted])
+  }, [isRequired, isWelcomeDue, userId, slug, steps, start, markCompleted])
 
   return null
 }

@@ -8,7 +8,7 @@ import { usePathname, useSearchParams } from 'next/navigation'
 import { parseAsString, useQueryState } from 'nuqs'
 import { useEffect, useRef, useState } from 'react'
 import { trackEvent } from '~/lib/tracking'
-import { isWelcomeDone, markWelcomeDone } from './tutorial-progress'
+import { settleWelcome } from './tutorial-progress'
 import { useTutorialRequirement } from './use-tutorial-requirement'
 import { OTELO_INTRO } from './welcome-content'
 import styles from './welcome-modal.module.css'
@@ -19,33 +19,6 @@ const CREATION_FIRST_STEP_PATH = '/simulation/choix-du-territoire'
 /** Le DSFR instrumente le dialogue après coup : la première tentative d'ouverture peut tomber trop tôt. */
 const OPEN_RETRY_MS = 100
 const OPEN_TIMEOUT_MS = 3_000
-
-/**
- * Marqueur de « présentation déjà proposée ».
- *
- * Volontairement local plutôt qu'en base : la présentation est un dispositif de phase de
- * test, et un champ sur `users` coûterait une migration, un `additionalFields` better-auth
- * et un endpoint pour un booléen qu'on veut pouvoir réinitialiser d'un clic en recette.
- * Contrepartie assumée : le compte revoit la présentation sur un autre navigateur.
- */
-const SEEN_KEY = 'otelo.onboarding.welcomeSeen'
-
-/** Le stockage local jette en navigation privée ou cookies bloqués : jamais bloquant ici. */
-const hasBeenSeen = (): boolean => {
-  try {
-    return localStorage.getItem(SEEN_KEY) === '1'
-  } catch {
-    return false
-  }
-}
-
-const markAsSeen = (): void => {
-  try {
-    localStorage.setItem(SEEN_KEY, '1')
-  } catch {
-    // Sans stockage, la présentation reviendra : c'est préférable à une page qui casse.
-  }
-}
 
 const WelcomeModal = createModal({ id: 'otelo-welcome-modal', isOpenedByDefault: false })
 
@@ -61,42 +34,44 @@ const WelcomeModal = createModal({ id: 'otelo-welcome-modal', isOpenedByDefault:
  * annonce ce que l'utilisateur va faire, elle vaut donc au moment où il commence. « Commencer »
  * lance le didacticiel sur place, via le même `?tuto=1` que lit `TutorialButton`.
  *
- * Elle est indépendante de la modale de type d'organisation : elle ne consulte ni la
- * session, ni `?selectType`. Les deux peuvent donc se présenter au même passage, et c'est
+ * Elle est indépendante de la modale de type d'organisation : elle ne consulte ni le
+ * type de la session, ni `?selectType`. Les deux peuvent donc se présenter au même passage, et c'est
  * assumé — faire dépendre la présentation du profil la rendait invisible dès que la
  * session tardait ou que le type manquait.
  *
- * Tant que le didacticiel est obligatoire, la présentation revient jusqu'à ce que le compte
- * l'ait vue (suivi par compte, plus par navigateur), et « Plus tard » disparaît. Sa fermeture,
- * quelle qu'elle soit, libère alors les bulles imposées par `MandatoryCreationTutorial`.
+ * La présentation revient jusqu'à ce que le compte l'ait vue (`users.welcome_seen_at`, donc
+ * quel que soit le navigateur). Tant que le didacticiel est obligatoire, « Plus tard »
+ * disparaît, et sa fermeture, quelle qu'elle soit, libère les bulles imposées par
+ * `MandatoryCreationTutorial`.
  */
 export function OteloWelcomeModal() {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const [, setTuto] = useQueryState('tuto', parseAsString)
-  const { isPending, isRequired, userId } = useTutorialRequirement()
+  const { isPending, isRequired, isWelcomeDue, markWelcomeSeen, userId } = useTutorialRequirement()
   const isMandatory = isRequired && !!userId
   // Lu dans les rappels du DSFR, qui peuvent garder la fermeture du premier rendu.
-  const mandatoryUserIdRef = useRef<string | null>(null)
-  mandatoryUserIdRef.current = isMandatory && userId ? userId : null
+  const latestRef = useRef({ isWelcomeDue, markWelcomeSeen, userId })
+  latestRef.current = { isWelcomeDue, markWelcomeSeen, userId }
   const [isMounted, setIsMounted] = useState(false)
   // Une fois la présentation réellement affichée, elle ne doit plus se rouvrir : sans ce
   // drapeau, la fermeture repasserait `isOpen` à `false` et relancerait les tentatives.
   const hasBeenDisclosedRef = useRef(false)
 
   const isOpen = useIsModalOpen(WelcomeModal, {
-    onConceal: () => {
-      if (mandatoryUserIdRef.current) markWelcomeDone(mandatoryUserIdRef.current)
-    },
     onDisclose: () => {
       hasBeenDisclosedRef.current = true
       // Marqué à l'affichage effectif, pas à l'intention : si le DSFR n'a pas réussi à
-      // ouvrir le dialogue, la présentation doit rester due au prochain passage.
-      markAsSeen()
+      // ouvrir le dialogue, la présentation doit rester due au prochain passage. Les bulles
+      // attendent de toute façon que le dialogue se ferme pour partir.
+      const { isWelcomeDue: isDue, markWelcomeSeen: markSeen, userId: currentUserId } = latestRef.current
+      if (!currentUserId || !isDue) return
+      settleWelcome(currentUserId)
+      void markSeen()
     },
   })
 
-  // Échappatoire de recette : rejoue la présentation sans avoir à vider le stockage local.
+  // Échappatoire de recette : rejoue la présentation sans toucher à la base.
   const isForced = searchParams.get('bienvenue') !== null
 
   useEffect(() => {
@@ -105,13 +80,12 @@ export function OteloWelcomeModal() {
       return
     }
 
-    const isDue = isMandatory && userId ? !isWelcomeDone(userId) : !hasBeenSeen()
-    if (!isDue && !isForced) {
+    if (!isWelcomeDue && !isForced) {
       return
     }
 
     setIsMounted(true)
-  }, [pathname, isForced, isPending, isMandatory, userId])
+  }, [pathname, isForced, isPending, isWelcomeDue])
 
   useEffect(() => {
     if (!isMounted || isOpen || hasBeenDisclosedRef.current) {
@@ -131,15 +105,16 @@ export function OteloWelcomeModal() {
     const timer = setInterval(() => {
       if (Date.now() > deadline) {
         clearInterval(timer)
-        // Le dialogue n'a jamais pu s'ouvrir : le didacticiel imposé ne doit pas l'attendre indéfiniment.
-        if (isMandatory && userId) markWelcomeDone(userId)
+        // Le dialogue n'a jamais pu s'ouvrir : le didacticiel imposé ne doit pas l'attendre
+        // indéfiniment, mais la présentation reste due au prochain passage.
+        if (userId) settleWelcome(userId)
         return
       }
       attempt()
     }, OPEN_RETRY_MS)
 
     return () => clearInterval(timer)
-  }, [isMounted, isOpen, isMandatory, userId])
+  }, [isMounted, isOpen, userId])
 
   if (!isMounted) {
     return null
@@ -149,6 +124,7 @@ export function OteloWelcomeModal() {
     <WelcomeModal.Component
       title={OTELO_INTRO.title}
       size="large"
+      className={styles.modal}
       buttons={
         isMandatory
           ? [
@@ -189,7 +165,21 @@ export function OteloWelcomeModal() {
       </section>
       <h2 className="fr-h6 fr-mb-1w">{OTELO_INTRO.methodology.title}</h2>
       <p dangerouslySetInnerHTML={{ __html: OTELO_INTRO.methodology.description }} />
-      <Image className={styles.diagram} src={schemaMethodologie} alt={OTELO_INTRO.methodology.diagramAlt} unoptimized />
+      {/* Vectoriel servi tel quel : ouvert dans un onglet, il s'adapte à la fenêtre sans perte. */}
+      <figure className={styles.diagram}>
+        <Image src={schemaMethodologie} alt={OTELO_INTRO.methodology.diagramAlt} unoptimized />
+        <figcaption>
+          <a
+            className="fr-link fr-link--sm"
+            href={schemaMethodologie.src}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={`${OTELO_INTRO.methodology.diagramLinkLabel} - nouvelle fenêtre`}
+          >
+            {OTELO_INTRO.methodology.diagramLinkLabel}
+          </a>
+        </figcaption>
+      </figure>
       <h2 className="fr-h6 fr-mb-1w">{OTELO_INTRO.resources.title}</h2>
       <ul className={styles.resources}>
         {OTELO_INTRO.resources.items.map((resource) => (

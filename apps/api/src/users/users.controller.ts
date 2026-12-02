@@ -206,6 +206,16 @@ export class UsersController {
     await this.usersService.markTutorialCompleted(user.id)
   }
 
+  @ExcludeOpenApi()
+  @AccessControl({
+    roles: [Role.ADMIN, Role.USER],
+  })
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Post('me/welcome-seen')
+  async markWelcomeSeen(@User() user: TUser) {
+    await this.usersService.markWelcomeSeen(user.id)
+  }
+
   @AccessControl({
     roles: [Role.ADMIN, Role.USER],
   })
