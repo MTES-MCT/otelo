@@ -71,6 +71,19 @@ describe('UsersService', () => {
     })
   })
 
+  describe('markWelcomeSeen', () => {
+    it('ne date que le premier affichage de la présentation', async () => {
+      prismaService.user.updateMany = jest.fn().mockResolvedValue({ count: 1 })
+
+      await service.markWelcomeSeen('user-1')
+
+      expect(prismaService.user.updateMany).toHaveBeenCalledWith({
+        data: { welcomeSeenAt: expect.any(Date) },
+        where: { id: 'user-1', welcomeSeenAt: null },
+      })
+    })
+  })
+
   describe('isEmailInWhitelist', () => {
     it('should return true when email is in whitelist', async () => {
       prismaService.userWhitelist.findUnique = jest.fn().mockResolvedValue({ email: 'whitelisted@example.com' })
