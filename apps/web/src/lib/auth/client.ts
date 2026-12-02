@@ -16,6 +16,7 @@ export const authClient = createAuthClient({
         role: { type: 'string', required: false },
         region: { type: 'string', required: false },
         tutorialCompletedAt: { type: 'date', required: false },
+        welcomeSeenAt: { type: 'date', required: false },
       },
     }),
     nextCookies(),

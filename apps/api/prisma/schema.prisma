@@ -64,6 +64,8 @@ model User {
   region                 String?
   /// Fin du didacticiel de création suivi en entier. Nul tant qu'il ne l'a pas été : le parcours l'impose alors.
   tutorialCompletedAt    DateTime? @map("tutorial_completed_at")
+  /// Présentation d'Otelo affichée au compte. Nulle tant qu'elle ne l'a pas été : elle s'ouvre alors à l'entrée de la création.
+  welcomeSeenAt          DateTime? @map("welcome_seen_at")
 
   twoFactorEnabled                  Boolean                             @default(true) @map("two_factor_enabled")
   // Relations

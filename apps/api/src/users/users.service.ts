@@ -180,6 +180,14 @@ export class UsersService {
     })
   }
 
+  /** Idempotent : la date du premier affichage de la présentation est conservée. */
+  async markWelcomeSeen(id: string): Promise<void> {
+    await this.prisma.user.updateMany({
+      data: { welcomeSeenAt: new Date() },
+      where: { id, welcomeSeenAt: null },
+    })
+  }
+
   /**
    * Crée les comptes d'un import CSV, un par un, et leur envoie le lien de création de mot de passe.
    *

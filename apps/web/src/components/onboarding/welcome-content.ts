@@ -20,6 +20,7 @@ export const OTELO_INTRO = {
       'Vous formulez des hypothèses sur les <strong>quatre composantes du besoin en logements</strong>, à partir des données et des propositions de paramétrage intégrées dans Otelo.',
     diagramAlt:
       "Schéma de la méthodologie Otelo. À partir de la situation actuelle du parc (résidences principales, mal-logement, résidences secondaires, logements vacants), vous définissez quatre paramètres : 1. la trajectoire démographique, 2. la résorption du mal-logement, 3. l'évolution des logements vacants et des résidences secondaires, 4. la création et la disparition de logements au sein du bâti existant. Otelo en déduit la situation projetée, dont les logements neufs à construire.",
+    diagramLinkLabel: 'Agrandir le schéma',
   },
   resources: {
     title: 'Des ressources pour vous accompagner',
