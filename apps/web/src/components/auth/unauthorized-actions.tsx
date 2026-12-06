@@ -3,8 +3,7 @@
 import Button from '@codegouvfr/react-dsfr/Button'
 import type { FC } from 'react'
 import { trackEvent } from '~/lib/tracking'
-
-const DEMARCHES_SIMPLIFIEES_URL = 'https://www.demarches-simplifiees.fr/commencer/acces-a-otelo'
+import { ACTE_ENGAGEMENT_URL, DEMARCHES_SIMPLIFIEES_URL } from '~/utils/resources'
 
 export const UnauthorizedActions: FC = () => (
   <>
@@ -12,7 +11,7 @@ export const UnauthorizedActions: FC = () => (
       <Button
         className="fr-mb-4v"
         linkProps={{
-          href: '/assets/pdf/acte_engagement.pdf',
+          href: ACTE_ENGAGEMENT_URL,
           onClick: () => trackEvent({ action: 'mur acces', category: 'Authentification', name: 'telechargement acte' }),
           target: '_blank',
         }}

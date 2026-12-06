@@ -4,12 +4,14 @@ import { fr } from '@codegouvfr/react-dsfr'
 import { Button } from '@codegouvfr/react-dsfr/Button'
 import classNames from 'classnames'
 import Image from 'next/image'
-import { getSession } from '~/lib/auth/server'
+import type { Session } from '~/lib/auth/server'
 import styles from './section-hero.module.css'
 
-export const SectionHero = async () => {
-  const session = await getSession()
+type SectionHeroProps = {
+  session: Session | null
+}
 
+export const SectionHero = ({ session }: SectionHeroProps) => {
   const ctaComponent = session ? (
     <Button
       linkProps={{
