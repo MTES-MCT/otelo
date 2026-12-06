@@ -8,8 +8,7 @@ import Link from 'next/link'
 import { FC, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
-import { AccessRequestButtons } from '~/components/access/access-request-buttons'
-import { AccessStepsCallout } from '~/components/access/access-steps-callout'
+import { AccessStepsBlock } from '~/components/access/access-steps-block'
 import { EMAIL_VERIFICATION_CALLBACK_URL } from '~/components/auth/email-verification-toast'
 import { RedAsterisk } from '~/components/ui/red-asterisk'
 import { sendVerificationEmail, signIn, signUp } from '~/lib/auth/client'
@@ -44,15 +43,18 @@ const SignUpConfirmation: FC<{ email: string }> = ({ email }) => {
         .
       </p>
 
-      <div className="fr-callout fr-mb-6w">
-        <h2 className="fr-callout__title fr-mb-2w">Étape suivante : déposez votre demande d'accès</h2>
-        <p className="fr-callout__text fr-mb-4w">
-          Votre compte seul ne permet pas d'élaborer des scénarios : déposez dès maintenant votre demande sur Démarches Simplifiées, en
-          joignant l'acte d'engagement signé et en utilisant l'adresse <strong>{email}</strong>. Votre accès sera activé automatiquement dès
-          que votre demande sera acceptée.
-        </p>
-        <AccessRequestButtons showSignUp={false} trackingAction="encart acces inscription" />
-      </div>
+      <AccessStepsBlock
+        title="Étape suivante : déposez votre demande d'accès"
+        showSteps={false}
+        showSignUp={false}
+        trackingAction="encart acces inscription"
+        framed
+        className="fr-mb-6w"
+      >
+        Votre compte seul ne permet pas d'élaborer des scénarios : déposez dès maintenant votre demande sur Démarches Simplifiées, en
+        joignant l'acte d'engagement signé et en utilisant l'adresse <strong>{email}</strong>. Votre accès sera activé automatiquement dès
+        que votre demande sera acceptée.
+      </AccessStepsBlock>
 
       <Link className="fr-link fr-icon-arrow-right-line fr-link--icon-right" href="/connexion">
         Aller à la page de connexion
@@ -117,15 +119,17 @@ export const SignUpForm: FC = () => {
 
   return (
     <div className="fr-container">
-      <AccessStepsCallout
+      <AccessStepsBlock
         title="Accéder à Otelo en 3 étapes"
+        titleAs="p"
         showSignUp={false}
         trackingAction="encart acces inscription"
+        framed
         className="fr-mb-6w"
       >
         La création d'un compte ne suffit pas : l'accès doit être validé par le ministère de la Transition écologique, sur demande déposée
         via Démarches Simplifiées. Vous pouvez déposer votre demande dès maintenant, en parallèle de la création de votre compte.
-      </AccessStepsCallout>
+      </AccessStepsBlock>
       <div className="fr-flex fr-justify-content-space-between fr-direction-column fr-direction-md-row">
         <div>
           <h1 className="fr-h3 fr-mb-3w">Créer un compte avec votre adresse email</h1>
