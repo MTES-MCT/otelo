@@ -5,14 +5,16 @@ import ButtonsGroup from '@codegouvfr/react-dsfr/ButtonsGroup'
 import { trackEvent } from '~/lib/tracking'
 import { ACTE_ENGAGEMENT_URL, DEMARCHES_SIMPLIFIEES_URL } from '~/utils/resources'
 
-const track = (name: string) => trackEvent({ action: 'encart acces', category: 'Authentification', name })
-
 type AccessRequestButtonsProps = {
   /** Masqué pour un utilisateur déjà connecté (compte créé, accès en attente). */
   showSignUp: boolean
+  /** Action Matomo distinguant l'emplacement de l'encart (voir `TRACKING.md`). */
+  trackingAction: 'encart acces' | 'encart acces connexion' | 'encart acces inscription'
 }
 
-export const AccessRequestButtons = ({ showSignUp }: AccessRequestButtonsProps) => {
+export const AccessRequestButtons = ({ showSignUp, trackingAction }: AccessRequestButtonsProps) => {
+  const track = (name: string) => trackEvent({ action: trackingAction, category: 'Authentification', name })
+
   const signUpButton: ButtonProps = {
     children: 'Créer mon compte',
     priority: 'primary',
