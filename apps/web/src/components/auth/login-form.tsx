@@ -9,6 +9,7 @@ import { useRouter } from 'next/navigation'
 import { FC, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import z from 'zod'
+import { EMAIL_VERIFICATION_CALLBACK_URL } from '~/components/auth/email-verification-toast'
 import { RedAsterisk } from '~/components/ui/red-asterisk'
 import { sendVerificationEmail, signIn, twoFactor } from '~/lib/auth/client'
 import { postLoginDestination } from '~/lib/auth/post-login-destination'
@@ -97,7 +98,7 @@ export const LoginForm: FC = () => {
 
   const handleResendMail = async () => {
     const { email } = getValues()
-    await sendVerificationEmail({ email })
+    await sendVerificationEmail({ email, callbackURL: EMAIL_VERIFICATION_CALLBACK_URL })
   }
 
   const AUTH_ERRORS = {

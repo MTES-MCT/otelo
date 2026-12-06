@@ -8,6 +8,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { FC, useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { EMAIL_VERIFICATION_CALLBACK_URL } from '~/components/auth/email-verification-toast'
 import { RedAsterisk } from '~/components/ui/red-asterisk'
 import { signIn, signUp } from '~/lib/auth/client'
 import { TSignUp, ZSignUp } from '~/schemas/user'
@@ -36,6 +37,7 @@ export const SignUpForm: FC = () => {
         firstname: data.firstname,
         lastname: data.lastname,
         hasAccess: false,
+        callbackURL: EMAIL_VERIFICATION_CALLBACK_URL,
       })
       if (result.error) {
         setAuthError('unknown')
