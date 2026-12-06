@@ -93,7 +93,8 @@ Clé de l'entonnoir : les six `WizardStepSlug` de `components/simulations/settin
 | N1 | Authentification | `connexion` | `succes` / `erreur` / `proconnect` | ⏳ |
 | N2 | Authentification | `selection type utilisateur` | valeur de `UserType` | ✅ `auth/user-type-selection-modal.tsx` |
 | N3 | Authentification | `mur acces` | `telechargement acte` / `demarches-simplifiees` (l'affichage est une vue de page) | ✅ `auth/unauthorized-actions.tsx` |
-| N4 | Authentification | `encart acces` | `inscription` / `demarches-simplifiees` / `telechargement acte` (encart de la page d'accueil) | ✅ `accueil/_components/section-access/access-request-buttons.tsx` |
+| N4 | Authentification | `encart acces` | `inscription` / `demarches-simplifiees` / `telechargement acte` (encart de la page d'accueil) | ✅ `access/access-request-buttons.tsx` |
+| N5 | Authentification | `encart acces inscription` | `demarches-simplifiees` / `telechargement acte` (encart de la page d'inscription) | ✅ `access/access-request-buttons.tsx` |
 | X1 | Simulation | `erreur` | `import-csv` / `projection-manquante` / `acces-refuse` / `token-partage-invalide` | ⏳ |
 | T1 | Territoires voisins | `recherche` / `categorie` | code EPCI / catégorie de proximité | ⏳ |
 
