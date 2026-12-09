@@ -31,7 +31,7 @@ OTELO aide les collectivités (EPCI, services de l'État) à estimer leurs **bes
 
 | Outil | Version | Remarque |
 |-------|---------|----------|
-| Node.js | **24** | Imposé par `engines` dans tous les `package.json` (la CI utilise 24.11.1) |
+| Node.js | **24** | Imposé par `engines` dans tous les `package.json` (minimum 24.24.0) |
 | pnpm | **10.28.2** | Fourni par corepack : `corepack enable` (voir `packageManager`) |
 | Docker | - | Pour la base PostgreSQL locale |
 | PostgreSQL | **16** | Lancé via Docker ; il faut aussi les clients `psql` et `pg_restore` sur le poste pour `import-backup` |
