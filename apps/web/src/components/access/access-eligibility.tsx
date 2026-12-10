@@ -3,7 +3,7 @@
 import { fr } from '@codegouvfr/react-dsfr'
 import CallOut from '@codegouvfr/react-dsfr/CallOut'
 import classNames from 'classnames'
-import { ACCESS_ADMIN_EMAIL, ACTE_ENGAGEMENT_URL } from '~/utils/resources'
+import { ACTE_ENGAGEMENT_URL, CONTACT_EMAIL } from '~/utils/resources'
 import styles from './access.module.css'
 import { type AccessTrackingAction, trackAccess } from './tracking'
 
@@ -59,8 +59,8 @@ export const AccessEligibility = ({ trackingAction }: AccessEligibilityProps) =>
     >
       Vous pouvez accéder à l'outil dans le cadre d'une mission d'estimation des besoins en logements réalisée pour le compte d'une
       structure éligible. Cette structure, qui doit elle-même disposer d'un accès, écrit à{' '}
-      <a href={`mailto:${ACCESS_ADMIN_EMAIL}`}>{ACCESS_ADMIN_EMAIL}</a> en indiquant le nom et l'adresse e-mail des personnes concernées du
-      bureau d'études, et joint l'acte d'engagement signé.
+      <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> en indiquant le nom et l'adresse e-mail des personnes concernées du bureau
+      d'études, et joint l'acte d'engagement signé.
     </CallOut>
   </div>
 )

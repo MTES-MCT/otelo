@@ -4,7 +4,7 @@ import { fr } from '@codegouvfr/react-dsfr'
 import ButtonsGroup from '@codegouvfr/react-dsfr/ButtonsGroup'
 import CallOut from '@codegouvfr/react-dsfr/CallOut'
 import classNames from 'classnames'
-import { ACCESS_ADMIN_EMAIL, ACCESS_MAP_URL, ACTE_ENGAGEMENT_URL, DEMARCHES_SIMPLIFIEES_URL } from '~/utils/resources'
+import { ACCESS_MAP_URL, ACTE_ENGAGEMENT_URL, CONTACT_EMAIL, DEMARCHES_SIMPLIFIEES_URL } from '~/utils/resources'
 import styles from './access.module.css'
 import { type AccessTrackingAction, trackAccess } from './tracking'
 
@@ -63,8 +63,8 @@ export const AccessAuthorizationOptions = ({ titleAs: Title, trackingAction, sho
           <Title className={fr.cx('fr-h6', 'fr-mb-1w')}>Votre structure a déjà accès ?</Title>
           <p className={fr.cx('fr-text--sm', 'fr-mb-0')}>
             Ajoutez votre nom et votre adresse e-mail au dossier existant : écrivez aux administrateurs d'Otelo à{' '}
-            <a href={`mailto:${ACCESS_ADMIN_EMAIL}`} onClick={() => trackAccess(trackingAction, 'ajout au dossier')}>
-              {ACCESS_ADMIN_EMAIL}
+            <a href={`mailto:${CONTACT_EMAIL}`} onClick={() => trackAccess(trackingAction, 'ajout au dossier')}>
+              {CONTACT_EMAIL}
             </a>
             , en indiquant le nom de votre structure. Utilisez la même adresse e-mail que celle de votre compte Otelo.
           </p>
