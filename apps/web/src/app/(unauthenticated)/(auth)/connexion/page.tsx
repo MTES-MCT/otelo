@@ -1,6 +1,8 @@
 import { fr } from '@codegouvfr/react-dsfr'
+import classNames from 'classnames'
 import { Metadata } from 'next'
-import { AccessStepsBlock } from '~/components/access/access-steps-block'
+import accessStyles from '~/components/access/access.module.css'
+import { AccessHowTo } from '~/components/access/access-how-to'
 import { EmailVerificationToast } from '~/components/auth/email-verification-toast'
 import { LoginForm } from '~/components/auth/login-form'
 
@@ -19,16 +21,9 @@ export default async function PageConnexion({ searchParams }: { searchParams: Pr
       <div className="fr-py-md-6w">
         <EmailVerificationToast verified={firstValue(verified)} error={firstValue(error)} />
         <LoginForm />
-        <AccessStepsBlock
-          title="Première visite ? Accéder à Otelo en 3 étapes"
-          showSignUp
-          trackingAction="encart acces connexion"
-          framed
-          className={fr.cx('fr-mt-8w')}
-        >
-          La création d'un compte ne suffit pas : l'accès doit être validé par le ministère de la Transition écologique, sur demande déposée
-          via Démarches Simplifiées.
-        </AccessStepsBlock>
+        <div className={classNames(accessStyles.framed, fr.cx('fr-mt-8w'))}>
+          <AccessHowTo title="Première visite ? Comment accéder à Otelo" titleAs="h2" showSignUp trackingAction="encart acces connexion" />
+        </div>
       </div>
     </div>
   )

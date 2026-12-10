@@ -11,12 +11,20 @@ describe('CronService', () => {
 
   let service: CronService
   let httpService: { post: jest.Mock }
-  let prisma: { user: { updateMany: jest.Mock } }
+  let prisma: {
+    user: { updateMany: jest.Mock }
+    accessStructure: { deleteMany: jest.Mock; createMany: jest.Mock }
+    $transaction: jest.Mock
+  }
 
   beforeEach(async () => {
     process.env.NODE_ENV = 'production'
     httpService = { post: jest.fn() }
-    prisma = { user: { updateMany: jest.fn().mockResolvedValue({ count: 0 }) } }
+    prisma = {
+      user: { updateMany: jest.fn().mockResolvedValue({ count: 0 }) },
+      accessStructure: { deleteMany: jest.fn().mockReturnValue('delete'), createMany: jest.fn().mockReturnValue('create') },
+      $transaction: jest.fn().mockResolvedValue([]),
+    }
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -278,6 +286,74 @@ describe('CronService', () => {
 
       expect(httpService.post).toHaveBeenCalled()
       expect(prisma.user.updateMany).toHaveBeenCalled()
+    })
+  })
+  describe('access structures synchronisation', () => {
+    const page = (nodes: DossierNode[], hasNextPage = false) =>
+      of({
+        data: {
+          data: {
+            demarche: {
+              id: '1',
+              title: 'Test',
+              dossiers: { pageInfo: { hasPreviousPage: false, hasNextPage, startCursor: 'a', endCursor: 'b' }, nodes },
+            },
+          },
+        },
+      })
+
+    const acceptedDossier: DossierNode = {
+      id: '1',
+      number: 7,
+      state: 'accepte',
+      dateTraitement: '2026-01-02T00:00:00Z',
+      dateDepot: '2026-01-01',
+      dateDerniereModification: '2026-01-02',
+      usager: { email: 'user@test.com' },
+      champs: [
+        { id: '2', label: 'Nom de la structure', stringValue: 'CA Exemple' },
+        { id: '3', label: 'Nature de la structure', stringValue: 'Collectivité locale' },
+        { id: '4', label: 'Indiquez la région à laquelle vous souhaitez accéder', stringValue: 'Bretagne (53)' },
+      ],
+    }
+
+    it('should replace stored structures once every page has been read', async () => {
+      httpService.post.mockReturnValue(page([acceptedDossier]))
+
+      await (service as any).processAllDossiers()
+
+      expect(prisma.accessStructure.createMany).toHaveBeenCalledWith({
+        data: [
+          expect.objectContaining({
+            dossierNumber: 7,
+            name: 'CA Exemple',
+            nature: 'COLLECTIVITE',
+            regionCode: '53',
+            acceptedAt: new Date('2026-01-02T00:00:00Z'),
+            syncedAt: expect.any(Date),
+          }),
+        ],
+      })
+      expect(prisma.$transaction).toHaveBeenCalledWith(['delete', 'create'])
+    })
+
+    it('should keep stored structures when a page fails', async () => {
+      httpService.post.mockReturnValueOnce(page([acceptedDossier], true)).mockImplementationOnce(() => {
+        throw new Error('network')
+      })
+
+      await (service as any).processAllDossiers()
+
+      expect(prisma.user.updateMany).toHaveBeenCalled()
+      expect(prisma.$transaction).not.toHaveBeenCalled()
+    })
+
+    it('should keep stored structures when no structure could be read', async () => {
+      httpService.post.mockReturnValue(page([{ ...acceptedDossier, champs: [] }]))
+
+      await (service as any).processAllDossiers()
+
+      expect(prisma.$transaction).not.toHaveBeenCalled()
     })
   })
 })

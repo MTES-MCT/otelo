@@ -93,9 +93,10 @@ Clé de l'entonnoir : les six `WizardStepSlug` de `components/simulations/settin
 | N1 | Authentification | `connexion` | `succes` / `erreur` / `proconnect` | ⏳ |
 | N2 | Authentification | `selection type utilisateur` | valeur de `UserType` | ✅ `auth/user-type-selection-modal.tsx` |
 | N3 | Authentification | `mur acces` | `telechargement acte` / `demarches-simplifiees` (l'affichage est une vue de page) | ✅ `auth/unauthorized-actions.tsx` |
-| N4 | Authentification | `encart acces` | `inscription` / `demarches-simplifiees` / `telechargement acte` (encart de la page d'accueil) | ✅ `access/access-request-buttons.tsx` |
-| N5 | Authentification | `encart acces inscription` | `demarches-simplifiees` / `telechargement acte` (encart de la page d'inscription et écran de confirmation après inscription) | ✅ `access/access-request-buttons.tsx` |
-| N6 | Authentification | `encart acces connexion` | `inscription` / `demarches-simplifiees` / `telechargement acte` (encart de la page de connexion) | ✅ `access/access-request-buttons.tsx` |
+| N4 | Authentification | `encart acces` | `inscription` / `demarches-simplifiees` / `telechargement acte` / `telechargement acte bureau etudes` / `ajout au dossier` / `carte des acces` (section « Accéder à l'outil d'estimation » de la page d'accueil) | ✅ `components/access/` |
+| N5 | Authentification | `encart acces inscription` | `demarches-simplifiees` / `telechargement acte` / `ajout au dossier` / `carte des acces` (encart de la page d'inscription et écran de confirmation après inscription) | ✅ `components/access/` |
+| N6 | Authentification | `encart acces connexion` | `inscription` / `demarches-simplifiees` / `telechargement acte` / `ajout au dossier` / `carte des acces` (encart de la page de connexion) | ✅ `components/access/` |
+| N7 | Authentification | `carte des acces` | `demarches-simplifiees` / `telechargement acte` / `ajout au dossier` (encart en bas de la page `/carte-des-acces`) | ✅ `components/access/` |
 | X1 | Simulation | `erreur` | `import-csv` / `projection-manquante` / `acces-refuse` / `token-partage-invalide` | ⏳ |
 | T1 | Territoires voisins | `recherche` / `categorie` | code EPCI / catégorie de proximité | ⏳ |
 

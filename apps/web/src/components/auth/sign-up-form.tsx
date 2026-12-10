@@ -4,11 +4,14 @@ import { Button } from '@codegouvfr/react-dsfr/Button'
 import { Input } from '@codegouvfr/react-dsfr/Input'
 import { ProConnectButton } from '@codegouvfr/react-dsfr/ProConnectButton'
 import { zodResolver } from '@hookform/resolvers/zod'
+import classNames from 'classnames'
 import Link from 'next/link'
 import { FC, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
-import { AccessStepsBlock } from '~/components/access/access-steps-block'
+import accessStyles from '~/components/access/access.module.css'
+import { AccessAuthorizationOptions } from '~/components/access/access-authorization-options'
+import { AccessHowTo } from '~/components/access/access-how-to'
 import { EMAIL_VERIFICATION_CALLBACK_URL } from '~/components/auth/email-verification-toast'
 import { RedAsterisk } from '~/components/ui/red-asterisk'
 import { sendVerificationEmail, signIn, signUp } from '~/lib/auth/client'
@@ -43,18 +46,14 @@ const SignUpConfirmation: FC<{ email: string }> = ({ email }) => {
         .
       </p>
 
-      <AccessStepsBlock
-        title="Étape suivante : déposez votre demande d'accès"
-        showSteps={false}
-        showSignUp={false}
-        trackingAction="encart acces inscription"
-        framed
-        className="fr-mb-6w"
-      >
-        Votre compte seul ne permet pas d'élaborer des scénarios : déposez dès maintenant votre demande sur Démarches Simplifiées, en
-        joignant l'acte d'engagement signé et en utilisant l'adresse <strong>{email}</strong>. Votre accès sera activé automatiquement dès
-        que votre demande sera acceptée.
-      </AccessStepsBlock>
+      <div className={classNames(accessStyles.framed, 'fr-mb-6w')}>
+        <h2 className="fr-h4 fr-mb-2w">Étape suivante : disposer d'une autorisation d'accès</h2>
+        <p className="fr-mb-3w">
+          Votre compte seul ne permet pas d'élaborer des scénarios : l'accès doit être autorisé pour votre structure. Utilisez l'adresse{' '}
+          <strong>{email}</strong> dans la demande. Votre accès sera activé automatiquement dès que la demande sera acceptée.
+        </p>
+        <AccessAuthorizationOptions titleAs="h3" trackingAction="encart acces inscription" />
+      </div>
 
       <Link className="fr-link fr-icon-arrow-right-line fr-link--icon-right" href="/connexion">
         Aller à la page de connexion
@@ -119,17 +118,9 @@ export const SignUpForm: FC = () => {
 
   return (
     <div className="fr-container">
-      <AccessStepsBlock
-        title="Accéder à Otelo en 3 étapes"
-        titleAs="p"
-        showSignUp={false}
-        trackingAction="encart acces inscription"
-        framed
-        className="fr-mb-6w"
-      >
-        La création d'un compte ne suffit pas : l'accès doit être validé par le ministère de la Transition écologique, sur demande déposée
-        via Démarches Simplifiées. Vous pouvez déposer votre demande dès maintenant, en parallèle de la création de votre compte.
-      </AccessStepsBlock>
+      <div className={classNames(accessStyles.framed, 'fr-mb-6w')}>
+        <AccessHowTo title="Comment accéder à Otelo ?" titleAs="p" showSignUp={false} trackingAction="encart acces inscription" />
+      </div>
       <div className="fr-flex fr-justify-content-space-between fr-direction-column fr-direction-md-row">
         <div>
           <h1 className="fr-h3 fr-mb-3w">Créer un compte avec votre adresse email</h1>

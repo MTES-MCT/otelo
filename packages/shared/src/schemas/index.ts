@@ -1,4 +1,6 @@
 // Common
+// Access
+export * from './access/public-access-structures'
 
 // Calculations
 export * from './calculations/calculation-result'
