@@ -115,6 +115,21 @@ model LoginEvent {
   @@map("login_events")
 }
 
+/// Structure autorisée à utiliser Otelo, d'après un dossier accepté de la démarche Démarches Simplifiées « Accès à Otelo ».
+/// Table reconstruite à chaque synchronisation complète des dossiers : elle alimente la carte publique des accès.
+model AccessStructure {
+  dossierNumber Int                   @id @map("dossier_number")
+  /// Nom saisi dans la demande, sans correction.
+  name          String
+  nature        AccessStructureNature
+  /// Code INSEE de la région choisie dans la demande.
+  regionCode    String?               @map("region_code")
+  acceptedAt    DateTime?             @map("accepted_at")
+  syncedAt      DateTime              @default(now()) @map("synced_at")
+
+  @@map("access_structures")
+}
+
 model UserWhitelist {
   email String @id @unique
 
@@ -1001,6 +1016,15 @@ enum UserType {
   EPCI
   OperateurRayonnementRegional
   SCOTPETR
+}
+
+enum AccessStructureNature {
+  COLLECTIVITE
+  ETAT
+  AGENCE_URBANISME
+  EPF
+  BAILLEUR_SOCIAL
+  AUTRE
 }
 
 enum ExportType {

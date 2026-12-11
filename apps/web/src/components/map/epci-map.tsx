@@ -33,6 +33,8 @@ export type EpciMapProps = {
   featureFilter?: (feature: GeoJSON.Feature) => boolean
   shortcuts?: { label: string; bounds: Bounds }[]
   height?: string
+  /** Clic sur une entité, pour la sélectionner par exemple */
+  onFeatureClick?: (code: string, feature: GeoJSON.Feature) => void
 }
 
 export function getFeatureCode(feature: GeoJSON.Feature): string {
@@ -128,9 +130,10 @@ type FeatureLayerProps = {
   feature: GeoJSON.Feature
   style: EpciStyle | null
   tooltip: ReactNode | null
+  onClick?: () => void
 }
 
-function FeatureLayer({ feature, style, tooltip }: FeatureLayerProps) {
+function FeatureLayer({ feature, style, tooltip, onClick }: FeatureLayerProps) {
   const geoJsonRef = useRef<L.GeoJSON>(null)
   const fill = style?.fill ?? COLOR_NONE
   const stroke = style?.stroke ?? STROKE_NONE
@@ -152,13 +155,23 @@ function FeatureLayer({ feature, style, tooltip }: FeatureLayerProps) {
   }, [styleObj])
 
   return (
-    <GeoJSON ref={geoJsonRef} data={feature} style={styleObj}>
+    <GeoJSON ref={geoJsonRef} data={feature} style={styleObj} eventHandlers={onClick ? { click: onClick } : undefined}>
       {tooltip != null && <Tooltip sticky>{tooltip}</Tooltip>}
     </GeoJSON>
   )
 }
 
-export function EpciMap({ geoJsonUrl, styleFor, tooltipFor, fitTo, fitToFiltered, featureFilter, shortcuts, height }: EpciMapProps) {
+export function EpciMap({
+  geoJsonUrl,
+  styleFor,
+  tooltipFor,
+  fitTo,
+  fitToFiltered,
+  featureFilter,
+  shortcuts,
+  height,
+  onFeatureClick,
+}: EpciMapProps) {
   const [geoJsonData, setGeoJsonData] = useState<GeoJSON.FeatureCollection | null>(null)
 
   useEffect(() => {
@@ -205,6 +218,7 @@ export function EpciMap({ geoJsonUrl, styleFor, tooltipFor, fitTo, fitToFiltered
             feature={feature}
             style={styleFor(code, feature)}
             tooltip={tooltipFor(code, getFeatureName(feature), feature)}
+            onClick={onFeatureClick ? () => onFeatureClick(code, feature) : undefined}
           />
         )
       })}

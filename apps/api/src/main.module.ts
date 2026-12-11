@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config'
 import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core'
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler'
 import { AuthModule as BetterAuthModule } from '@thallesp/nestjs-better-auth'
+import { AccessStructuresModule } from '~/access-structures/access-structures.module'
 import { auth } from '~/auth/better-auth'
 import { BassinModule } from '~/bassin/bassin.module'
 import { InputErrorsFilter } from '~/common/filters/input-errors.filter'
@@ -111,6 +112,7 @@ import { VacancyModule } from './vacancy/vacancy.module'
     EmailModule,
     FeedbackModule,
     CronModule,
+    AccessStructuresModule,
     AdminModule,
     StatisticsModule,
     ExportExcelModule,

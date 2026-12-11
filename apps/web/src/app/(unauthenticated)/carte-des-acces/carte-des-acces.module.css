@@ -1,0 +1,13 @@
+.mapContainer {
+  height: 520px;
+  border: 1px solid var(--border-default-grey);
+  background-color: var(--background-default-grey);
+}
+
+.table {
+  margin-bottom: 1.5rem;
+
+  table {
+    width: 100%;
+  }
+}

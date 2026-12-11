@@ -25,12 +25,16 @@ export interface Champ {
   id: string
   label: string
   value?: string
+  /** Valeur textuelle commune à tous les types de champ (notamment les listes déroulantes, sans `value` texte). */
+  stringValue?: string | null
   champs?: TextChamp[]
 }
 
 export interface DossierNode {
   id: string
+  number?: number
   state: string
+  dateTraitement?: string | null
   dateDepot: string
   dateDerniereModification: string
   usager: Usager

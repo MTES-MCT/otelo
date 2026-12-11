@@ -10,6 +10,7 @@ import { ImportBackupCommand } from './commands/import-backup.command'
 import { ImportCsvCommand } from './commands/import-csv.command'
 import { ImportProjectionsCommand } from './commands/import-projections.command'
 import { RecalculateResultsCommand } from './commands/recalculate-results.command'
+import { SyncAccessStructuresCommand } from './commands/sync-access-structures.command'
 import { SyncDocurbaCommand } from './commands/sync-docurba.command'
 import { UpdateUserTypesCommand } from './commands/update-user-types.command'
 
@@ -226,6 +227,30 @@ async function bootstrap() {
       try {
         const command = app.get(SyncDocurbaCommand)
         await command.execute({ force: options.force || false })
+        await app.close()
+        process.exit(0)
+      } catch (error) {
+        console.error('✗ Erreur fatale:', error instanceof Error ? error.message : error)
+        await app.close()
+        process.exit(1)
+      }
+    })
+
+  program
+    .command('sync-access-structures')
+    .description(
+      [
+        'Synchronise les dossiers Démarches Simplifiées, comme le cron de production :',
+        'remplit les structures autorisées (carte des accès) et ouvre l’accès des utilisateurs des dossiers acceptés.',
+        '',
+        'Exemple :',
+        '  pnpm -F api cli sync-access-structures',
+      ].join('\n'),
+    )
+    .action(async () => {
+      try {
+        const command = app.get(SyncAccessStructuresCommand)
+        await command.execute()
         await app.close()
         process.exit(0)
       } catch (error) {

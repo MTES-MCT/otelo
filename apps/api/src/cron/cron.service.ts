@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { anonymizeEmail } from '~/common/utils/email-anonymizer'
 import { describeHttpError } from '~/common/utils/http-error'
 import { PrismaService } from '~/db/prisma.service'
+import { type AccessStructureInput, extractAccessStructure } from './access-structures'
 import { DossierNode, GraphQLResponse } from './interfaces/demarches-simplifiees.interface'
 
 const LOGIN_EVENTS_RETENTION_MONTHS = 25
@@ -25,7 +26,9 @@ const query = `
             }
             nodes {
                 id
+                number
                 state
+                dateTraitement
                 dateDepot
                 dateDerniereModification
                 usager {
@@ -34,6 +37,7 @@ const query = `
                 champs {
                   id
                   label
+                  stringValue
                   ... on TextChamp {
                     value
                   }
@@ -109,28 +113,40 @@ export class CronService {
     }
   }
 
-  private async processAllDossiers(): Promise<void> {
+  /**
+   * Lit tous les dossiers de la démarche : ouvre l'accès aux adresses des dossiers acceptés et
+   * reconstruit les structures autorisées. Appelée par le cron et par la commande CLI `sync-access-structures`.
+   */
+  async processAllDossiers(): Promise<void> {
     let hasNextPage = true
     let cursor: string | null = null
+    let complete = true
     const acceptedEmails = new Set<string>()
+    const structures: AccessStructureInput[] = []
 
     while (hasNextPage) {
       try {
         const response = await this.fetchDossiers(cursor)
         const dossiers = response.data.demarche.dossiers
-        this.processDossiersPage(dossiers.nodes, acceptedEmails)
+        this.processDossiersPage(dossiers.nodes, acceptedEmails, structures)
         hasNextPage = dossiers.pageInfo.hasNextPage
         cursor = dossiers.pageInfo.endCursor
         this.logger.log(`Processed page, hasNextPage: ${hasNextPage}`)
       } catch (error) {
         this.logger.error('Error fetching dossiers:', describeHttpError(error))
+        complete = false
         break
       }
     }
     await this.updateUserAccess(acceptedEmails)
+    if (complete) {
+      await this.replaceAccessStructures(structures)
+    } else {
+      this.logger.warn('Access structures left unchanged: dossiers were only partially fetched')
+    }
   }
 
-  private processDossiersPage(nodes: DossierNode[], acceptedEmails: Set<string>): void {
+  private processDossiersPage(nodes: DossierNode[], acceptedEmails: Set<string>, structures: AccessStructureInput[] = []): void {
     for (const dossier of nodes) {
       if (dossier.state === 'accepte') {
         const emails = this.extractEmailsFromDossier(dossier)
@@ -138,7 +154,33 @@ export class CronService {
           acceptedEmails.add(email.toLowerCase())
           this.logger.debug(`Found accepted dossier for email: ${anonymizeEmail(email)}`)
         })
+
+        const structure = extractAccessStructure(dossier)
+        if (structure) structures.push(structure)
       }
+    }
+  }
+
+  /**
+   * Remplace les structures autorisées par celles des dossiers acceptés, lus en entier.
+   * Aucune structure lue (intitulé de champ modifié dans la démarche, par exemple) : la table est
+   * laissée telle quelle plutôt que vidée, la carte publique restant alors sur la dernière synchronisation.
+   */
+  private async replaceAccessStructures(structures: AccessStructureInput[]): Promise<void> {
+    if (structures.length === 0) {
+      this.logger.warn('No access structure found in accepted dossiers, table left unchanged')
+      return
+    }
+
+    try {
+      const syncedAt = new Date()
+      await this.prismaService.$transaction([
+        this.prismaService.accessStructure.deleteMany(),
+        this.prismaService.accessStructure.createMany({ data: structures.map((structure) => ({ ...structure, syncedAt })) }),
+      ])
+      this.logger.log(`Stored ${structures.length} access structures`)
+    } catch (error) {
+      this.logger.error('Error storing access structures:', error)
     }
   }
 
