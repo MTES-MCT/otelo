@@ -26,25 +26,23 @@ export function AccessStructuresExplorer({ structures }: AccessStructuresExplore
 
   const indexed = useMemo(() => structures.map((structure) => ({ structure, key: searchable(structure.name) })), [structures])
 
+  // Filtres nom et nature, sans la région : la carte et le sélecteur de région reflètent ces filtres pour toutes les régions.
+  const matching = useMemo(() => {
+    const terms = searchable(query).split(' ').filter(Boolean)
+    return indexed
+      .filter(({ structure, key }) => (!nature || structure.nature === nature) && terms.every((term) => key.includes(term)))
+      .map(({ structure }) => structure)
+  }, [indexed, query, nature])
+
   const countsByRegion = useMemo(() => {
     const counts = new Map<string, number>()
-    for (const { regionCode } of structures) {
+    for (const { regionCode } of matching) {
       if (regionCode) counts.set(regionCode, (counts.get(regionCode) ?? 0) + 1)
     }
     return counts
-  }, [structures])
+  }, [matching])
 
-  const filtered = useMemo(() => {
-    const terms = searchable(query).split(' ').filter(Boolean)
-    return indexed
-      .filter(
-        ({ structure, key }) =>
-          (!region || structure.regionCode === region) &&
-          (!nature || structure.nature === nature) &&
-          terms.every((term) => key.includes(term)),
-      )
-      .map(({ structure }) => structure)
-  }, [indexed, query, region, nature])
+  const filtered = useMemo(() => (region ? matching.filter((structure) => structure.regionCode === region) : matching), [matching, region])
 
   const selectRegion = (code: string | null) => {
     setRegion(code)
