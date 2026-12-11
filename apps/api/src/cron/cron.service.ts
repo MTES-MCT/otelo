@@ -113,7 +113,11 @@ export class CronService {
     }
   }
 
-  private async processAllDossiers(): Promise<void> {
+  /**
+   * Lit tous les dossiers de la démarche : ouvre l'accès aux adresses des dossiers acceptés et
+   * reconstruit les structures autorisées. Appelée par le cron et par la commande CLI `sync-access-structures`.
+   */
+  async processAllDossiers(): Promise<void> {
     let hasNextPage = true
     let cursor: string | null = null
     let complete = true

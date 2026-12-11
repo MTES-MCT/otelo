@@ -5,6 +5,7 @@ import { AccommodationRatesModule } from '~/accommodation-rates/accommodation-ra
 import { AmfService } from '~/amf/amf.service'
 import { CoefficientCalculationModule } from '~/calculation/coefficient-calculation/coefficient-calculation.module'
 import { NeedsCalculationCliModule } from '~/calculation/needs-calculation/needs-calculation-cli.module'
+import { CronService } from '~/cron/cron.service'
 import { DataPackVersionsModule } from '~/data-pack-versions/data-pack-versions.module'
 import { PrismaModule } from '~/db/prisma.module'
 import { DemographicEvolutionModule } from '~/demographic-evolution/demographic-evolution.module'
@@ -21,6 +22,7 @@ import { ImportBackupCommand } from './commands/import-backup.command'
 import { ImportCsvCommand } from './commands/import-csv.command'
 import { ImportProjectionsCommand } from './commands/import-projections.command'
 import { RecalculateResultsCommand } from './commands/recalculate-results.command'
+import { SyncAccessStructuresCommand } from './commands/sync-access-structures.command'
 import { SyncDocurbaCommand } from './commands/sync-docurba.command'
 import { UpdateUserTypesCommand } from './commands/update-user-types.command'
 import { ScalingoBackupService } from './services/scalingo-backup.service'
@@ -52,8 +54,10 @@ import { ScalingoBackupService } from './services/scalingo-backup.service'
     ImportCsvCommand,
     ImportProjectionsCommand,
     RecalculateResultsCommand,
+    SyncAccessStructuresCommand,
     SyncDocurbaCommand,
     UpdateUserTypesCommand,
+    CronService,
     ResultsService,
     SimulationsService,
     SimulationChangesService,
@@ -66,6 +70,7 @@ import { ScalingoBackupService } from './services/scalingo-backup.service'
     ImportCsvCommand,
     ImportProjectionsCommand,
     RecalculateResultsCommand,
+    SyncAccessStructuresCommand,
     SyncDocurbaCommand,
     UpdateUserTypesCommand,
   ],
