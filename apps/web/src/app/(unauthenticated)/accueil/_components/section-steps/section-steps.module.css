@@ -1,0 +1,25 @@
+.section {
+  background-color: var(--background-alt-grey);
+}
+
+.steps {
+  list-style: none;
+  padding-left: 0;
+
+  & > li::marker {
+    content: none;
+  }
+}
+
+.stepNumber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background-color: var(--background-action-high-blue-france);
+  color: var(--text-inverted-blue-france);
+  font-size: 1.25rem;
+  font-weight: 700;
+}

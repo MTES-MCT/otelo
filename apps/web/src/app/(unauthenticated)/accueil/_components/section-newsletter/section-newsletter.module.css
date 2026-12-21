@@ -1,0 +1,12 @@
+.section {
+  background-color: var(--background-alt-blue-france);
+}
+
+.contact {
+  height: 100%;
+
+  @media (min-width: 768px) {
+    padding-left: 3rem;
+    border-left: 1px solid var(--border-default-blue-france);
+  }
+}

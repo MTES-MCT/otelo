@@ -1,0 +1,5 @@
+.tag {
+  background-color: var(--background-action-low-blue-france);
+  color: var(--text-action-high-blue-france);
+  font-weight: 700;
+}
