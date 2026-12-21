@@ -1,4 +1,5 @@
 .heroSection {
+  background-color: var(--background-alt-blue-france);
   text-wrap: balance;
 }
 
@@ -20,10 +21,11 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 1.25rem 2.5rem;
-  border-top: 1px solid var(--border-default-grey);
+  border-top: 1px solid var(--border-default-blue-france);
 }
 
 .logoMinistere {
+  mix-blend-mode: multiply;
   width: auto;
   height: 6.5rem;
 }
@@ -66,7 +68,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  border-top: 1px solid var(--border-default-grey);
+  border-top: 1px solid var(--border-default-blue-france);
 }
 
 .dots {

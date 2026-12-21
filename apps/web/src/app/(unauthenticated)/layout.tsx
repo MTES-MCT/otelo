@@ -8,7 +8,7 @@ export default function UnauthenticatedLayout({ children }: { children: React.Re
   const pathname = usePathname()
   const isFullWidthPage = pathname.startsWith('/partage') || pathname === '/flash' || pathname.startsWith('/flash/')
 
-  // La page d'accueil se termine par un bandeau pleine largeur, collé au pied de page.
+  // La page d'accueil commence et se termine par un bandeau pleine largeur, collé à l'en-tête et au pied de page.
   const isHomePage = pathname === '/accueil'
 
   if (isFullWidthPage) {
@@ -21,7 +21,7 @@ export default function UnauthenticatedLayout({ children }: { children: React.Re
 
   return (
     <div style={{ backgroundColor: fr.colors.decisions.background.default.grey.default }}>
-      <div className={fr.cx('fr-pt-6v', !isHomePage && 'fr-pb-28v')}>
+      <div className={fr.cx(!isHomePage && 'fr-pt-6v', !isHomePage && 'fr-pb-28v')}>
         <UnauthenticatedBreadcrumb />
         {children}
       </div>

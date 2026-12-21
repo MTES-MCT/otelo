@@ -25,40 +25,42 @@ export const SectionHero = ({ session }: SectionHeroProps) => {
       }
 
   return (
-    <section className={classNames(fr.cx('fr-container', 'fr-pt-8v', 'fr-pb-16v'), styles.heroSection)}>
-      <div className={classNames(fr.cx('fr-grid-row', 'fr-grid-row--gutters', 'fr-grid-row--middle'), styles.row)}>
-        <div className={fr.cx('fr-col-12', 'fr-col-lg-7')}>
-          <Badge severity="info" noIcon>
-            Service public gratuit
-          </Badge>
-          <h1 className={classNames(fr.cx('fr-mt-2w'), styles.title)}>
-            Otelo, estimez finement les besoins en logement de votre territoire
-          </h1>
-          <p className={fr.cx('fr-text--lead', 'fr-mb-4w')}>
-            Construisez les <strong>scénarios de besoins en logements adaptés à vos documents d'urbanisme</strong> grâce à notre
-            méthodologie de référence, aux millions de données territoriales analysées automatiquement, à nos guides sur les enjeux de mal
-            logement, sobriété foncière et vacance immobilière.
-          </p>
-          <ButtonsGroup
-            inlineLayoutWhen="sm and up"
-            buttonsSize="large"
-            buttons={[mainButton, { children: 'Découvrir la méthodologie', priority: 'secondary', linkProps: { href: GUIDE_URL } }]}
-          />
-          <p className={fr.cx('fr-info-text', 'fr-mt-1w', 'fr-mb-0')}>
-            Connexion requise uniquement pour estimer les besoins en logement d'un territoire — Accès libre à toutes les autres
-            fonctionnalités.
-          </p>
-          <div className={classNames(fr.cx('fr-mt-5w', 'fr-pt-4w'), styles.creators)}>
-            <p className={fr.cx('fr-text--bold', 'fr-text--lg', 'fr-mb-0')}>
-              Une petite révolution <br />
-              créée par :
+    <section className={classNames(fr.cx('fr-py-16v'), styles.heroSection)}>
+      <div className={fr.cx('fr-container')}>
+        <div className={classNames(fr.cx('fr-grid-row', 'fr-grid-row--gutters', 'fr-grid-row--middle'), styles.row)}>
+          <div className={fr.cx('fr-col-12', 'fr-col-lg-7')}>
+            <Badge severity="info" noIcon>
+              Service public gratuit
+            </Badge>
+            <h1 className={classNames(fr.cx('fr-mt-2w'), styles.title)}>
+              Otelo, estimez finement les besoins en logement de votre territoire
+            </h1>
+            <p className={fr.cx('fr-text--lead', 'fr-mb-4w')}>
+              Construisez les <strong>scénarios de besoins en logements adaptés à vos documents d'urbanisme</strong> grâce à notre
+              méthodologie de référence, aux millions de données territoriales analysées automatiquement, à nos guides sur les enjeux de mal
+              logement, sobriété foncière et vacance immobilière.
             </p>
-            <Image src={logoMinistere} className={styles.logoMinistere} alt="Ministère de la Transition Écologique" />
-            <Image src={logoCerema} className={styles.logoCerema} alt="Cerema" />
+            <ButtonsGroup
+              inlineLayoutWhen="sm and up"
+              buttonsSize="large"
+              buttons={[mainButton, { children: 'Découvrir la méthodologie', priority: 'secondary', linkProps: { href: GUIDE_URL } }]}
+            />
+            <p className={fr.cx('fr-info-text', 'fr-mt-1w', 'fr-mb-0')}>
+              Connexion requise uniquement pour estimer les besoins en logement d'un territoire — Accès libre à toutes les autres
+              fonctionnalités.
+            </p>
+            <div className={classNames(fr.cx('fr-mt-5w', 'fr-pt-4w'), styles.creators)}>
+              <p className={fr.cx('fr-text--bold', 'fr-text--lg', 'fr-mb-0')}>
+                Une petite révolution <br />
+                créée par :
+              </p>
+              <Image src={logoMinistere} className={styles.logoMinistere} alt="Ministère de la Transition Écologique" />
+              <Image src={logoCerema} className={styles.logoCerema} alt="Cerema" />
+            </div>
           </div>
-        </div>
-        <div className={fr.cx('fr-col-12', 'fr-col-lg-5')}>
-          <ResultsPreview />
+          <div className={fr.cx('fr-col-12', 'fr-col-lg-5')}>
+            <ResultsPreview />
+          </div>
         </div>
       </div>
     </section>
