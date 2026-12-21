@@ -1,12 +1,12 @@
 import logoCerema from '@assets/img/logo-cerema.svg'
 import logoMinistere from '@assets/img/logo-ministere.svg'
 import { fr } from '@codegouvfr/react-dsfr'
-import { Badge } from '@codegouvfr/react-dsfr/Badge'
 import { ButtonsGroup } from '@codegouvfr/react-dsfr/ButtonsGroup'
 import classNames from 'classnames'
 import Image from 'next/image'
 import type { Session } from '~/lib/auth/server'
 import { GUIDE_URL } from '~/utils/resources'
+import { SectionTag } from '../section-tag/section-tag'
 import { ResultsPreview } from './results-preview'
 import styles from './section-hero.module.css'
 
@@ -29,9 +29,7 @@ export const SectionHero = ({ session }: SectionHeroProps) => {
       <div className={fr.cx('fr-container')}>
         <div className={classNames(fr.cx('fr-grid-row', 'fr-grid-row--gutters', 'fr-grid-row--middle'), styles.row)}>
           <div className={fr.cx('fr-col-12', 'fr-col-lg-7')}>
-            <Badge severity="info" noIcon>
-              Service public gratuit
-            </Badge>
+            <SectionTag>Service public gratuit</SectionTag>
             <h1 className={classNames(fr.cx('fr-mt-2w'), styles.title)}>
               Otelo, estimez finement les besoins en logement de votre territoire
             </h1>

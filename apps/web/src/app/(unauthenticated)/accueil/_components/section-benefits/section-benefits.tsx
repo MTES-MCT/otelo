@@ -3,8 +3,8 @@ import Binders from '@codegouvfr/react-dsfr/picto/Binders'
 import Contract from '@codegouvfr/react-dsfr/picto/Contract'
 import DataVisualization from '@codegouvfr/react-dsfr/picto/DataVisualization'
 import HumanCooperation from '@codegouvfr/react-dsfr/picto/HumanCooperation'
-import { Tag } from '@codegouvfr/react-dsfr/Tag'
 import { Tile } from '@codegouvfr/react-dsfr/Tile'
+import { SectionTag } from '../section-tag/section-tag'
 
 const BENEFITS = [
   {
@@ -31,7 +31,7 @@ const BENEFITS = [
 
 export const SectionBenefits = () => (
   <section className={fr.cx('fr-container', 'fr-py-20v')}>
-    <Tag>Avantages</Tag>
+    <SectionTag>Avantages</SectionTag>
     <h2 className={fr.cx('fr-mt-2w', 'fr-mb-5w')}>Ce qu'Otelo vous apporte</h2>
     <div className={fr.cx('fr-grid-row', 'fr-grid-row--gutters')}>
       {BENEFITS.map((benefit) => (

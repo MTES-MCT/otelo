@@ -1,7 +1,7 @@
 import { fr } from '@codegouvfr/react-dsfr'
 import { Quote } from '@codegouvfr/react-dsfr/Quote'
-import { Tag } from '@codegouvfr/react-dsfr/Tag'
 import { TESTIMONIALS } from '~/constants/testimonials'
+import { SectionTag } from '../section-tag/section-tag'
 
 export const SectionTestimonials = () => {
   if (TESTIMONIALS.length === 0) {
@@ -10,7 +10,7 @@ export const SectionTestimonials = () => {
 
   return (
     <section className={fr.cx('fr-container', 'fr-py-20v')}>
-      <Tag>Témoignages</Tag>
+      <SectionTag>Témoignages</SectionTag>
       <h2 className={fr.cx('fr-mt-2w', 'fr-mb-5w')}>Ce qu'en disent les utilisateurs</h2>
       <div className={fr.cx('fr-grid-row', 'fr-grid-row--gutters')}>
         {TESTIMONIALS.map((testimonial) => (

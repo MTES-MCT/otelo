@@ -3,9 +3,9 @@ import Binders from '@codegouvfr/react-dsfr/picto/Binders'
 import Book from '@codegouvfr/react-dsfr/picto/Book'
 import Conclusion from '@codegouvfr/react-dsfr/picto/Conclusion'
 import SelfTraining from '@codegouvfr/react-dsfr/picto/SelfTraining'
-import { Tag } from '@codegouvfr/react-dsfr/Tag'
 import { Tile } from '@codegouvfr/react-dsfr/Tile'
 import { GUIDE_URL, QUIZ_URL, WEBINAIRE_URL } from '~/utils/resources'
+import { SectionTag } from '../section-tag/section-tag'
 
 const EXTERNAL = { target: '_blank', rel: 'noreferrer' } as const
 
@@ -38,7 +38,7 @@ const SERVICES = [
 
 export const SectionServices = () => (
   <section className={fr.cx('fr-container', 'fr-py-20v')}>
-    <Tag>Se former</Tag>
+    <SectionTag>Se former</SectionTag>
     <h2 className={fr.cx('fr-mt-2w', 'fr-mb-5w')}>Les services en libre accès</h2>
     <div className={fr.cx('fr-grid-row', 'fr-grid-row--gutters')}>
       {SERVICES.map((service) => (

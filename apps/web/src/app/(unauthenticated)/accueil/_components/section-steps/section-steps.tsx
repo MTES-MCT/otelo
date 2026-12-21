@@ -1,6 +1,6 @@
 import { fr } from '@codegouvfr/react-dsfr'
-import { Tag } from '@codegouvfr/react-dsfr/Tag'
 import classNames from 'classnames'
+import { SectionTag } from '../section-tag/section-tag'
 import styles from './section-steps.module.css'
 
 const STEPS = [
@@ -21,7 +21,7 @@ const STEPS = [
 export const SectionSteps = () => (
   <section className={classNames(fr.cx('fr-py-20v'), styles.section)}>
     <div className={fr.cx('fr-container')}>
-      <Tag>En pratique</Tag>
+      <SectionTag>En pratique</SectionTag>
       <h2 className={fr.cx('fr-mt-2w', 'fr-mb-5w')}>Un scénario en trois étapes</h2>
       <ol className={classNames(fr.cx('fr-grid-row', 'fr-grid-row--gutters'), styles.steps)}>
         {STEPS.map((step, index) => (

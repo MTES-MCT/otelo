@@ -1,8 +1,8 @@
 import { fr } from '@codegouvfr/react-dsfr'
 import { Accordion } from '@codegouvfr/react-dsfr/Accordion'
 import { ButtonsGroup } from '@codegouvfr/react-dsfr/ButtonsGroup'
-import { Tag } from '@codegouvfr/react-dsfr/Tag'
 import classNames from 'classnames'
+import { SectionTag } from '../section-tag/section-tag'
 import styles from './section-faq.module.css'
 
 const QUESTIONS = [
@@ -34,7 +34,7 @@ const QUESTIONS = [
 export const SectionFaq = () => (
   <section className={classNames(fr.cx('fr-py-20v'), styles.section)}>
     <div className={fr.cx('fr-container')}>
-      <Tag>Questions fréquentes</Tag>
+      <SectionTag>Questions fréquentes</SectionTag>
       <h2 className={fr.cx('fr-mt-2w', 'fr-mb-5w')}>Vous vous demandez peut-être…</h2>
       <div className={fr.cx('fr-grid-row')}>
         <div className={fr.cx('fr-col-12', 'fr-col-lg-8')}>
