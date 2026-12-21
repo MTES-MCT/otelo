@@ -43,6 +43,7 @@ const SLIDES = ['Besoins annuels en logements', "D'où viennent les besoins ?", 
 type Row = { label: string; value: number; color?: string }
 
 const TOOLTIP_CURSOR = { fill: 'rgba(0, 0, 145, 0.06)' }
+const TOOLTIP_LABEL_STYLE = { fontWeight: 700 }
 
 const HorizontalBars = ({ rows, unit }: { rows: Row[]; unit: string }) => (
   <>
@@ -51,7 +52,12 @@ const HorizontalBars = ({ rows, unit }: { rows: Row[]; unit: string }) => (
         <BarChart data={rows} layout="vertical" margin={{ top: 0, right: 56, bottom: 0, left: 0 }}>
           <XAxis type="number" hide />
           <YAxis type="category" dataKey="label" width={170} tick={{ fontSize: 13 }} tickLine={false} axisLine={false} />
-          <Tooltip cursor={TOOLTIP_CURSOR} formatter={(value) => [`${formatInteger(Number(value))} ${unit}`, null]} separator="" />
+          <Tooltip
+            cursor={TOOLTIP_CURSOR}
+            labelStyle={TOOLTIP_LABEL_STYLE}
+            formatter={(value) => [`${formatInteger(Number(value))} ${unit}`, null]}
+            separator=""
+          />
           <Bar dataKey="value" barSize={14} isAnimationActive={false}>
             {rows.map((row) => (
               <Cell key={row.label} fill={row.color ?? COLOR_ACTIVE} />
@@ -117,6 +123,7 @@ export const ResultsPreview = () => {
                   <YAxis hide domain={[0, Math.max(...ANNUAL_NEEDS) * 1.2]} />
                   <Tooltip
                     cursor={TOOLTIP_CURSOR}
+                    labelStyle={TOOLTIP_LABEL_STYLE}
                     formatter={(value) => [`${formatInteger(Number(value))} logements`, null]}
                     separator=""
                   />
