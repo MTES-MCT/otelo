@@ -97,16 +97,18 @@ export const ResultsPreview = () => {
       <p className={classNames(fr.cx('fr-text--xs', 'fr-mb-2w'), 'fr-text-mention--grey', styles.previewLabel)}>
         Aperçu de la page de résultats
       </p>
-      <SegmentedControl
-        small
-        legend="Scénario démographique"
-        className={fr.cx('fr-mb-3w')}
-        segments={[
-          { label: SCENARIOS[0].label, nativeInputProps: { checked: scenario === 0, onChange: () => setScenario(0) } },
-          { label: SCENARIOS[1].label, nativeInputProps: { checked: scenario === 1, onChange: () => setScenario(1) } },
-          { label: SCENARIOS[2].label, nativeInputProps: { checked: scenario === 2, onChange: () => setScenario(2) } },
-        ]}
-      />
+      {/* Le mal-logement ne dépend pas du scénario démographique : le sélecteur s'efface sans décaler la carte. */}
+      <div className={classNames(fr.cx('fr-mb-3w'), slide === 2 && styles.hidden)}>
+        <SegmentedControl
+          small
+          legend="Scénario démographique"
+          segments={[
+            { label: SCENARIOS[0].label, nativeInputProps: { checked: scenario === 0, onChange: () => setScenario(0) } },
+            { label: SCENARIOS[1].label, nativeInputProps: { checked: scenario === 1, onChange: () => setScenario(1) } },
+            { label: SCENARIOS[2].label, nativeInputProps: { checked: scenario === 2, onChange: () => setScenario(2) } },
+          ]}
+        />
+      </div>
 
       <div className={styles.slide} aria-live="polite">
         <p className={fr.cx('fr-h6', 'fr-mb-1v')}>{SLIDES[slide]}</p>

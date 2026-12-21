@@ -48,6 +48,10 @@
   letter-spacing: 0.04em;
 }
 
+.hidden {
+  visibility: hidden;
+}
+
 .slide {
   min-height: 21rem;
 }
