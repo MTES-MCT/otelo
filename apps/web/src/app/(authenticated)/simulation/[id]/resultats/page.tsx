@@ -91,7 +91,7 @@ export default async function Resultats({ params }: SimulationPageProps) {
     return {
       content: (
         <div key={epci.code} className="fr-container fr-flex fr-direction-column fr-flex-gap-8v">
-          <div className="fr-flex fr-flex-gap-4v fr-justify-content-space-between fr-align-items-start">
+          <div className="fr-flex fr-direction-column fr-direction-md-row fr-flex-gap-4v fr-justify-content-space-between fr-align-items-start">
             <SimulationSettingsDropdown simulation={simulation} epci={epci} />
             <ScotInfoDrawer epcis={[{ code: epci.code, name: epci.name }]} />
           </div>
@@ -154,7 +154,7 @@ export default async function Resultats({ params }: SimulationPageProps) {
   const bassinTab = {
     content: (
       <div key="territory" className="fr-container-md fr-flex fr-direction-column fr-flex-gap-8v">
-        <div className="fr-flex fr-flex-gap-4v fr-justify-content-space-between fr-align-items-start">
+        <div className="fr-flex fr-direction-column fr-direction-md-row fr-flex-gap-4v fr-justify-content-space-between fr-align-items-start">
           <SimulationSettingsDropdown simulation={simulation} />
           <ScotInfoDrawer epcis={simulation.epcis} label="Voir la planification territoriale du bassin d'habitat" />
         </div>
@@ -204,7 +204,7 @@ export default async function Resultats({ params }: SimulationPageProps) {
   return (
     <>
       <div className="fr-container fr-direction-column fr-flex fr-flex-gap-8v">
-        <div className="fr-flex fr-flex-gap-4v fr-align-items-center fr-justify-content-space-between">
+        <div className="fr-flex fr-flex-wrap fr-flex-nowrap-md fr-flex-gap-4v fr-align-items-center fr-justify-content-space-between">
           <SimulationHeaderTitle name={name} projection={simulation.scenario.projection} millesime={simulation.scenario.millesime} />
           <ResultsTutorialButton peakYears={peakYearsByEpci} />
         </div>
@@ -213,7 +213,7 @@ export default async function Resultats({ params }: SimulationPageProps) {
             <SimulationHeaderSegmentedControls segments={segments} activeId={id} />
           </div>
           <div className="fr-col-md-4">
-            <div className="fr-flex fr-flex-gap-4v fr-align-items-center">
+            <div className="fr-flex fr-flex-wrap fr-flex-nowrap-md fr-flex-gap-4v fr-align-items-center">
               <Button
                 priority="secondary"
                 linkProps={{

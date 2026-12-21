@@ -1,9 +1,11 @@
 'use client'
 
+import { fr } from '@codegouvfr/react-dsfr'
 import { FC, ReactNode, useState } from 'react'
 import { Cell, Pie, PieChart, ResponsiveContainer } from 'recharts'
 import { tss } from 'tss-react'
 import { getChartColor } from '~/components/charts/data-visualisation/colors'
+import { useDonutRadii } from '~/components/charts/use-donut-radii'
 
 const COLORS = [
   getChartColor('hosted'),
@@ -32,6 +34,7 @@ export const StockEvolutionChart: FC<{
   }[]
 }> = ({ horizon, chartData }) => {
   const { classes } = useStyles()
+  const radii = useDonutRadii()
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
 
   const onPieEnter = (_: unknown, index: number) => {
@@ -70,8 +73,8 @@ export const StockEvolutionChart: FC<{
               data={enrichedData}
               cx="50%"
               cy="50%"
-              innerRadius={155}
-              outerRadius={185}
+              innerRadius={radii.inner}
+              outerRadius={radii.outer}
               dataKey="value"
               onMouseEnter={onPieEnter}
               onMouseLeave={onPieLeave}
@@ -93,8 +96,8 @@ export const StockEvolutionChart: FC<{
                 data={[enrichedData[activeIndex]]}
                 cx="50%"
                 cy="50%"
-                innerRadius={152}
-                outerRadius={188}
+                innerRadius={radii.activeInner}
+                outerRadius={radii.activeOuter}
                 dataKey="value"
                 stroke="none"
                 startAngle={enrichedData
@@ -168,11 +171,20 @@ const useStyles = tss.create({
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
+    [fr.breakpoints.down('md')]: {
+      width: '100%',
+    },
   },
   chartWrapper: {
     position: 'relative',
     width: '400px',
     height: '400px',
+    [fr.breakpoints.down('md')]: {
+      aspectRatio: '1 / 1',
+      height: 'auto',
+      maxWidth: '400px',
+      width: '100%',
+    },
   },
   centerContent: {
     position: 'absolute',

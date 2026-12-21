@@ -85,6 +85,10 @@ const useStyles = tss.create({
   container: {
     display: 'flex',
     gap: '1rem',
+    // Trois champs côte à côte tronquent leur valeur sur mobile.
+    [fr.breakpoints.down('md')]: {
+      flexDirection: 'column',
+    },
   },
   flex: {
     flex: 1,

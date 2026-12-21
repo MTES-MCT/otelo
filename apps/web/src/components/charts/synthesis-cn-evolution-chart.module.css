@@ -81,3 +81,23 @@
   font-size: 0.875rem;
   color: #161616;
 }
+
+/* Hauteur ramenée à celle d'un écran de téléphone ; la légende, plus haute, y garde sa place. */
+@media (max-width: 47.99em) {
+  .chartContainer {
+    height: 480px;
+  }
+
+  .legend {
+    gap: 8px 16px;
+    padding: 8px 0;
+  }
+
+  .filters {
+    justify-content: start;
+  }
+
+  .tooltip {
+    min-width: 0;
+  }
+}

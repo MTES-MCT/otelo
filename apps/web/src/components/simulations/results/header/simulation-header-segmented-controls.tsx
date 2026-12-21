@@ -16,7 +16,7 @@ export const SimulationHeaderSegmentedControls = ({
   const { trackEvent } = useTracking()
 
   return (
-    <div className="fr-flex fr-flex-gap-4v fr-align-items-center" {...tutorialAnchor('results-scenarios')}>
+    <div className="fr-flex fr-flex-wrap fr-flex-nowrap-md fr-flex-gap-4v fr-align-items-center" {...tutorialAnchor('results-scenarios')}>
       <span className="fr-text--sm fr-mb-0 ">Scénario affiché</span>
       <div>
         {segments.map((segment) => (

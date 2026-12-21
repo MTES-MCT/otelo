@@ -29,7 +29,10 @@ export const DemographicSettingsSelectEpci = ({ epcis }: { epcis?: string[] }) =
   const canAggregate = (epcis?.length ?? 0) > 1
 
   return (
-    <div className="fr-flex fr-align-items-center fr-flex-gap-2v" {...tutorialAnchor('territory-chart-select')}>
+    <div
+      className="fr-flex fr-direction-column fr-direction-md-row fr-align-items-start fr-align-items-md-center fr-flex-gap-2v"
+      {...tutorialAnchor('territory-chart-select')}
+    >
       <span className="fr-mb-0">Simuler graphiquement pour</span>
       <Select
         label={undefined}

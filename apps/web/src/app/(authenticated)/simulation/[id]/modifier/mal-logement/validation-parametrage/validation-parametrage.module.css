@@ -102,3 +102,11 @@
   display: flex;
   gap: 1rem;
 }
+
+/* Sur mobile, les blocs placés côte à côte tronquent la valeur de leurs champs : ils s'empilent. */
+@media (max-width: 47.99em) {
+  .hebergesSubContainer,
+  .qualityContainer {
+    flex-direction: column;
+  }
+}

@@ -4,6 +4,7 @@ import Checkbox from '@codegouvfr/react-dsfr/Checkbox'
 import { ComponentProps, FC, useState } from 'react'
 import { Bar, ComposedChart, Legend, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { dsfrRealColors, getChartColor } from '~/components/charts/data-visualisation/colors'
+import { useIsMobile } from '~/hooks/use-is-mobile'
 import { TFlowRequirementChartData, TSitadelData } from '~/schemas/results'
 import { formatNumber } from '~/utils/format-numbers'
 import styles from './accommodation-construction-evolution-chart.module.css'
@@ -82,6 +83,10 @@ export const AccommodationContructionEvolutionChart: FC<AccommodationContruction
   const { data: newConstructionsData } = newConstructionsResults
   const [showAuthorizedHousing, setShowAuthorizedHousing] = useState(true)
   const [showStartedHousing, setShowStartedHousing] = useState(true)
+  // Sur mobile, huit pixels par barre dépassent la place disponible : Recharts répartit la largeur,
+  // sans l'espace entre barres qui ne leur laisserait qu'un trait.
+  const isMobile = useIsMobile()
+  const barSize = isMobile ? undefined : 8
 
   const allYears = Array.from(
     new Set([
@@ -146,7 +151,7 @@ export const AccommodationContructionEvolutionChart: FC<AccommodationContruction
       </div>
       <div className={styles.chartContainer}>
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={mergedData}>
+          <ComposedChart data={mergedData} barGap={isMobile ? 0 : undefined}>
             <XAxis dataKey="year" />
             <YAxis domain={[0, maxValue]} allowDecimals={false} width="auto" tickFormatter={formatNumber} />
 
@@ -166,17 +171,22 @@ export const AccommodationContructionEvolutionChart: FC<AccommodationContruction
                 name="Permis de construire autorisés (Sit@del2)"
                 dataKey="authorizedHousing"
                 fill={getChartColor('authorizedHousing')}
-                barSize={8}
+                barSize={barSize}
               />
             )}
             {showStartedHousing && (
-              <Bar name="Logements commencés (Sit@del2)" dataKey="startedHousing" fill={getChartColor('startedHousing')} barSize={8} />
+              <Bar
+                name="Logements commencés (Sit@del2)"
+                dataKey="startedHousing"
+                fill={getChartColor('startedHousing')}
+                barSize={barSize}
+              />
             )}
             {hasHousingNeeds && (
-              <Bar name="Besoins en constructions neuves" dataKey="housingNeeds" fill={getChartColor('housingNeeds')} barSize={8} />
+              <Bar name="Besoins en constructions neuves" dataKey="housingNeeds" fill={getChartColor('housingNeeds')} barSize={barSize} />
             )}
             {hasSurplusHousing && (
-              <Bar name="Logements excédentaires" dataKey="surplusHousing" fill={getChartColor('surplusHousing')} barSize={8} />
+              <Bar name="Logements excédentaires" dataKey="surplusHousing" fill={getChartColor('surplusHousing')} barSize={barSize} />
             )}
 
             <Tooltip content={<CustomTooltip />} />

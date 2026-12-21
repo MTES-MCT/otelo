@@ -33,10 +33,13 @@ export const SimulationBadHousing = ({ simulationId, millesime, horizon, results
 
   return (
     <div className="fr-background-default--grey shadow" id="mal-logement" {...tutorialAnchor('results-bad-housing')}>
-      <div className="fr-py-8w fr-px-5w">
-        <div id="bad-housing-evolution" className="fr-flex fr-justify-content-space-between fr-align-items-center">
+      <div className="fr-py-4w fr-px-2w fr-py-md-8w fr-px-md-5w">
+        <div
+          id="bad-housing-evolution"
+          className="fr-flex fr-justify-content-space-between fr-align-items-center fr-flex-wrap fr-flex-nowrap-md fr-flex-gap-2v fr-flex-gap-md-0"
+        >
           <h3 className="fr-h4 fr-mb-0">Situations de mal logement</h3>
-          <div className="fr-flex fr-flex-gap-4v fr-align-items-center">
+          <div className="fr-flex fr-flex-wrap fr-flex-nowrap-md fr-flex-gap-4v fr-align-items-center">
             <Button
               priority="secondary"
               linkProps={{ href: `/simulation/${simulationId}/modifier/mal-logement/horizon-de-resorption` }}
@@ -44,7 +47,7 @@ export const SimulationBadHousing = ({ simulationId, millesime, horizon, results
             >
               Affiner le mal-logement
             </Button>
-            <span className="fr-text--grey fr-text--sm fr-mb-0">|</span>
+            <span className="fr-text--grey fr-text--sm fr-mb-0 fr-hidden fr-unhidden-md">|</span>
             <SimulationChartTableSwitch queryState="mal-logement" />
           </div>
         </div>

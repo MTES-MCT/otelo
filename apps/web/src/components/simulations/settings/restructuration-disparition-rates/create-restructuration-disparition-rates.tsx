@@ -56,7 +56,7 @@ export const CreateRestructurationDisparitionRates: FC<CreateRestructurationDisp
 
   return (
     <>
-      <div className={classNames('fr-px-md-4w fr-flex fr-pb-5w', styles.shadow, isAllMode && 'fr-border-bottom')}>
+      <div className={classNames('fr-px-2w fr-px-md-4w fr-flex fr-pb-5w', styles.shadow, isAllMode && 'fr-border-bottom')}>
         <RestructurationRatesToggleSwitch />
       </div>
       {isAllMode ? (

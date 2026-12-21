@@ -46,11 +46,11 @@ export const SimulationSecondaryVacantsAccommodationsSummary = ({
         Le parc actuel pourrait répondre à une partie de la demande en nouveaux logements :
       </p>
       <div
-        className="fr-flex fr-justify-content-space-between fr-align-items-stretch fr-flex-gap-6v"
+        className="fr-flex fr-direction-column fr-direction-md-row fr-justify-content-space-between fr-align-items-stretch fr-flex-gap-6v"
         {...tutorialAnchor('results-existing-parc')}
       >
         <div
-          className="shadow fr-width-full fr-py-8w fr-px-5w fr-background-default--grey fr-justify-content-space-between fr-align-items-center"
+          className="shadow fr-width-full fr-py-4w fr-px-2w fr-py-md-8w fr-px-md-5w fr-background-default--grey fr-justify-content-space-between fr-align-items-center"
           {...tutorialAnchor('results-vacancy-card')}
         >
           <div className="fr-flex fr-direction-column fr-justify-content-space-between fr-width-full">
@@ -64,7 +64,7 @@ export const SimulationSecondaryVacantsAccommodationsSummary = ({
             </span>
           </div>
         </div>
-        <div className="shadow fr-width-full fr-py-8w fr-px-5w fr-background-default--grey fr-justify-content-space-between fr-align-items-center">
+        <div className="shadow fr-width-full fr-py-4w fr-px-2w fr-py-md-8w fr-px-md-5w fr-background-default--grey fr-justify-content-space-between fr-align-items-center">
           <div className="fr-flex fr-direction-column fr-justify-content-space-between fr-width-full">
             <span className="fr-text-default--grey">
               D'ici <strong>{epci ? epci.peakYear : projection}</strong>, {epci ? `l'EPCI du ${epci.name}` : 'le territoire'} pourra{' '}
@@ -77,7 +77,7 @@ export const SimulationSecondaryVacantsAccommodationsSummary = ({
         </div>
         {!!renewalNeeds && renewalNeeds < 0 && (
           <div
-            className="shadow fr-width-full fr-py-8w fr-px-5w fr-background-default--grey fr-justify-content-space-between fr-align-items-center"
+            className="shadow fr-width-full fr-py-4w fr-px-2w fr-py-md-8w fr-px-md-5w fr-background-default--grey fr-justify-content-space-between fr-align-items-center"
             {...tutorialAnchor('results-renewal-card')}
           >
             <div className="fr-flex fr-direction-column fr-justify-content-space-between fr-width-full">

@@ -45,7 +45,7 @@ export default async function DemographicSettingsPage({ searchParams }: PageProp
           </ChartDownloadWrapper>
         </DemographicSettingsHeader>
       </div>
-      <div className="fr-flex fr-flex-gap-2v fr-px-2w fr-pt-2w">
+      <div className="fr-flex fr-direction-column fr-direction-md-row fr-flex-gap-2v fr-px-2w fr-pt-2w">
         <InfographieLink />
         <DataSourceLink anchor="#projections-demographiques" />
       </div>

@@ -1,0 +1,12 @@
+/*
+ * `fixed` répartit sept colonnes sur la largeur disponible : sur mobile, chacune tombe sous 40 px
+ * et le texte s'écrit lettre par lettre. On y retrouve le comportement par défaut du tableau DSFR,
+ * dimensionné par son contenu et défilant horizontalement.
+ */
+@media (max-width: 47.99em) {
+  .table > table {
+    display: block;
+    overflow: auto;
+    table-layout: auto;
+  }
+}

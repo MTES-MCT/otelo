@@ -4,6 +4,7 @@ import { TSimulationWithResults } from '~/schemas/simulation'
 import { calculateFlowResultsForEpci } from '~/utils/calculation-helpers'
 import { formatNumber } from '~/utils/format-numbers'
 import { getNeedsPeriodEndYear, isPeakAtBaseYear } from '~/utils/projection'
+import styles from './epcis-details-table.module.css'
 
 type EpcisDetailsTableProps = {
   simulation: TSimulationWithResults
@@ -48,6 +49,7 @@ export const EpcisDetailsTable = ({ simulation }: EpcisDetailsTableProps) => {
       ]}
       data={tableData}
       fixed
+      className={styles.table}
     />
   )
 }

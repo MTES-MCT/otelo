@@ -83,10 +83,10 @@ export const SimulationNeedsSummary = async ({
   return (
     <>
       <div
-        className="fr-background-default--grey shadow fr-flex fr-justify-content-space-between fr-align-items-center"
+        className="fr-background-default--grey shadow fr-flex fr-direction-column fr-direction-md-row fr-justify-content-space-between fr-align-items-stretch fr-align-items-md-center"
         {...tutorialAnchor('results-total-need')}
       >
-        <div className="fr-col-md-6 fr-py-8w fr-px-5w">
+        <div className="fr-col-md-6 fr-py-4w fr-px-2w fr-py-md-8w fr-px-md-5w">
           {hasNewHousingNeeds && (
             <div className="fr-flex fr-direction-column">
               <span className="fr-text-default--grey">{hasNewHousingNeedsTitle} devra construire</span>
