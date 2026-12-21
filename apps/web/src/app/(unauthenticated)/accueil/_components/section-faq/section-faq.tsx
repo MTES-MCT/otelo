@@ -1,7 +1,7 @@
 import { fr } from '@codegouvfr/react-dsfr'
 import { Accordion } from '@codegouvfr/react-dsfr/Accordion'
-import { ButtonsGroup } from '@codegouvfr/react-dsfr/ButtonsGroup'
 import classNames from 'classnames'
+import Link from 'next/link'
 import { SectionTag } from '../section-tag/section-tag'
 import styles from './section-faq.module.css'
 
@@ -45,13 +45,9 @@ export const SectionFaq = () => (
               </Accordion>
             ))}
           </div>
-          <ButtonsGroup
-            inlineLayoutWhen="sm and up"
-            buttons={[
-              { children: 'Voir toutes les questions', priority: 'secondary', linkProps: { href: '/faq' } },
-              { children: 'Nous contacter', priority: 'tertiary', linkProps: { href: '/contact' } },
-            ]}
-          />
+          <Link href="/faq" className={fr.cx('fr-link')}>
+            Voir toutes les questions
+          </Link>
         </div>
       </div>
     </div>
