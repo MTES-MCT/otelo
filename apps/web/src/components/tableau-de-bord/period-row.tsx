@@ -44,7 +44,7 @@ export function PeriodRow({ millesime, projection, simulations, epciGroupId, epc
   const gridSlots = isExpanded ? visibleSlots : collapsedSlots
 
   return (
-    <div className={styles.periodRow}>
+    <div className={classNames(styles.periodRow, isExpanded && styles.periodRowExpanded)}>
       <div className={styles.periodInfo}>
         <div className={styles.periodInfoBorder}>
           <span className="fr-text--lg fr-text-title--blue-france fr-text--bold fr-mb-0">

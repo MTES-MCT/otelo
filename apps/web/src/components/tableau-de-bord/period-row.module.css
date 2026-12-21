@@ -152,3 +152,30 @@
 .paginationBarActive {
   background: #8585f6;
 }
+
+@media (max-width: 47.99em) {
+  /* Quatre colonnes ne tiennent pas sur mobile : la période, puis un scénario par ligne. */
+  .periodRow:not(.periodRowExpanded) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .periodRow:not(.periodRowExpanded) .periodInfo {
+    padding: 0 0 1rem;
+  }
+
+  .periodRow:not(.periodRowExpanded) .cardGrid {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Les emplacements vides ne servent qu'à compléter la rangée de trois du bureau. */
+  .periodRow:not(.periodRowExpanded) .placeholder:empty {
+    display: none;
+  }
+
+  /* La vue comparative reste un tableau à quatre colonnes, qui défile horizontalement. */
+  .periodRowExpanded {
+    grid-template-columns: repeat(4, minmax(11.5rem, 1fr));
+    overflow-x: auto;
+  }
+}

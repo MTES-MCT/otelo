@@ -11,9 +11,9 @@ export const metadata: Metadata = {
 
 export default function InfographiesPage() {
   return (
-    <div className="fr-container fr-background-default--grey fr-p-4w">
+    <div className="fr-container fr-background-default--grey fr-p-2w fr-p-md-4w">
       <div className="fr-flex fr-direction-column fr-flex-gap-8v">
-        <div className="fr-flex fr-flex-gap-8v fr-justify-content-space-between">
+        <div className="fr-flex fr-direction-column fr-direction-md-row fr-flex-gap-8v fr-justify-content-space-between">
           <DatavisualisationAutocomplete />
           <SelectDataType />
         </div>

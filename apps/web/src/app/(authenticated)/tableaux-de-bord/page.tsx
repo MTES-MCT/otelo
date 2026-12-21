@@ -43,7 +43,7 @@ export default async function TableauDeBordPage() {
 
           return (
             <div key={group.id} className="fr-flex fr-direction-column fr-flex-gap-8v">
-              <div className="fr-flex fr-justify-content-space-between fr-align-items-center">
+              <div className="fr-flex fr-direction-column fr-direction-md-row fr-justify-content-space-between fr-align-items-start fr-align-items-md-center fr-flex-gap-4v fr-flex-gap-md-0">
                 <div className="fr-width-full">
                   <h2 className={classNames(styles.title, 'fr-mb-0 fr-h4')}>
                     <span className="ri-folder-open-line fr-mr-1w" />
