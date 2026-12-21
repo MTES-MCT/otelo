@@ -5,7 +5,7 @@ import { Button } from '@codegouvfr/react-dsfr/Button'
 import { SegmentedControl } from '@codegouvfr/react-dsfr/SegmentedControl'
 import classNames from 'classnames'
 import { useState } from 'react'
-import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { formatInteger } from '~/utils/format-statistics'
 import styles from './section-hero.module.css'
 
@@ -42,13 +42,16 @@ const SLIDES = ['Besoins annuels en logements', "D'où viennent les besoins ?", 
 
 type Row = { label: string; value: number; color?: string }
 
-const HorizontalBars = ({ rows }: { rows: Row[] }) => (
+const TOOLTIP_CURSOR = { fill: 'rgba(0, 0, 145, 0.06)' }
+
+const HorizontalBars = ({ rows, unit }: { rows: Row[]; unit: string }) => (
   <>
     <div className={styles.chart} aria-hidden="true">
       <ResponsiveContainer width="100%" height="100%" initialDimension={CHART_DIMENSION}>
         <BarChart data={rows} layout="vertical" margin={{ top: 0, right: 56, bottom: 0, left: 0 }}>
           <XAxis type="number" hide />
           <YAxis type="category" dataKey="label" width={170} tick={{ fontSize: 13 }} tickLine={false} axisLine={false} />
+          <Tooltip cursor={TOOLTIP_CURSOR} formatter={(value) => [`${formatInteger(Number(value))} ${unit}`, null]} separator="" />
           <Bar dataKey="value" barSize={14} isAnimationActive={false}>
             {rows.map((row) => (
               <Cell key={row.label} fill={row.color ?? COLOR_ACTIVE} />
@@ -112,6 +115,11 @@ export const ResultsPreview = () => {
                 <BarChart data={annual} margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
                   <XAxis dataKey="year" tick={{ fontSize: 12 }} tickLine={false} />
                   <YAxis hide domain={[0, Math.max(...ANNUAL_NEEDS) * 1.2]} />
+                  <Tooltip
+                    cursor={TOOLTIP_CURSOR}
+                    formatter={(value) => [`${formatInteger(Number(value))} logements`, null]}
+                    separator=""
+                  />
                   <Bar
                     dataKey="value"
                     isAnimationActive={false}
@@ -140,13 +148,13 @@ export const ResultsPreview = () => {
             <p className={fr.cx('fr-text--sm', 'fr-mb-2w')}>
               <strong className={styles.total}>{formatInteger(total)}</strong> logements sur la période du scénario
             </p>
-            <HorizontalBars rows={origins} />
+            <HorizontalBars rows={origins} unit="logements" />
           </>
         )}
         {slide === 2 && (
           <>
             <p className={fr.cx('fr-text--sm', 'fr-mb-2w')}>Ménages concernés, par situation</p>
-            <HorizontalBars rows={BAD_HOUSING} />
+            <HorizontalBars rows={BAD_HOUSING} unit="ménages" />
           </>
         )}
       </div>
