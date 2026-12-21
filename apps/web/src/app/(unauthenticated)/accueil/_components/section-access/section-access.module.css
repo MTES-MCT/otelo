@@ -1,3 +1,9 @@
 .section {
   background-color: var(--background-alt-blue-france);
 }
+
+.step {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}

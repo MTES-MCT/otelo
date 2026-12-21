@@ -7,7 +7,7 @@ import { ACTE_ENGAGEMENT_URL, CONTACT_EMAIL } from '~/utils/resources'
 import styles from './access.module.css'
 import { type AccessTrackingAction, trackAccess } from './tracking'
 
-const ELIGIBLE_STRUCTURES = [
+export const ELIGIBLE_STRUCTURES = [
   {
     title: 'Collectivités territoriales et leurs groupements',
     examples: 'Communes, intercommunalités, structures porteuses de SCoT…',
