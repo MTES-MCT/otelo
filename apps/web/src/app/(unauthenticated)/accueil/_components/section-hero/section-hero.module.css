@@ -48,17 +48,17 @@
   letter-spacing: 0.04em;
 }
 
-.hidden {
-  visibility: hidden;
-}
-
 .slide {
-  min-height: 21rem;
+  min-height: 27rem;
 }
 
 .chart {
   width: 100%;
   height: 14rem;
+}
+
+.chartTall {
+  height: 20rem;
 }
 
 .total {

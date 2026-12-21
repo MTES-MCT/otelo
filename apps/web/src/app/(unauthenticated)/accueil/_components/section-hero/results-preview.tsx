@@ -45,9 +45,9 @@ type Row = { label: string; value: number; color?: string }
 const TOOLTIP_CURSOR = { fill: 'rgba(0, 0, 145, 0.06)' }
 const TOOLTIP_LABEL_STYLE = { fontWeight: 700 }
 
-const HorizontalBars = ({ rows, unit }: { rows: Row[]; unit: string }) => (
+const HorizontalBars = ({ rows, unit, tall = false }: { rows: Row[]; unit: string; tall?: boolean }) => (
   <>
-    <div className={styles.chart} aria-hidden="true">
+    <div className={classNames(styles.chart, tall && styles.chartTall)} aria-hidden="true">
       <ResponsiveContainer width="100%" height="100%" initialDimension={CHART_DIMENSION}>
         <BarChart data={rows} layout="vertical" margin={{ top: 0, right: 56, bottom: 0, left: 0 }}>
           <XAxis type="number" hide />
@@ -97,20 +97,21 @@ export const ResultsPreview = () => {
       <p className={classNames(fr.cx('fr-text--xs', 'fr-mb-2w'), 'fr-text-mention--grey', styles.previewLabel)}>
         Aperçu de la page de résultats
       </p>
-      {/* Le mal-logement ne dépend pas du scénario démographique : le sélecteur s'efface sans décaler la carte. */}
-      <div className={classNames(fr.cx('fr-mb-3w'), slide === 2 && styles.hidden)}>
-        <SegmentedControl
-          small
-          legend="Scénario démographique"
-          segments={[
-            { label: SCENARIOS[0].label, nativeInputProps: { checked: scenario === 0, onChange: () => setScenario(0) } },
-            { label: SCENARIOS[1].label, nativeInputProps: { checked: scenario === 1, onChange: () => setScenario(1) } },
-            { label: SCENARIOS[2].label, nativeInputProps: { checked: scenario === 2, onChange: () => setScenario(2) } },
-          ]}
-        />
-      </div>
 
       <div className={styles.slide} aria-live="polite">
+        {/* Le mal-logement ne dépend pas du scénario démographique : le sélecteur disparaît et le graphique occupe sa place. */}
+        {slide !== 2 && (
+          <SegmentedControl
+            small
+            className={fr.cx('fr-mb-3w')}
+            legend="Scénario démographique"
+            segments={[
+              { label: SCENARIOS[0].label, nativeInputProps: { checked: scenario === 0, onChange: () => setScenario(0) } },
+              { label: SCENARIOS[1].label, nativeInputProps: { checked: scenario === 1, onChange: () => setScenario(1) } },
+              { label: SCENARIOS[2].label, nativeInputProps: { checked: scenario === 2, onChange: () => setScenario(2) } },
+            ]}
+          />
+        )}
         <p className={fr.cx('fr-h6', 'fr-mb-1v')}>{SLIDES[slide]}</p>
         {slide === 0 && (
           <>
@@ -163,7 +164,7 @@ export const ResultsPreview = () => {
         {slide === 2 && (
           <>
             <p className={fr.cx('fr-text--sm', 'fr-mb-2w')}>Ménages concernés, par situation</p>
-            <HorizontalBars rows={BAD_HOUSING} unit="ménages" />
+            <HorizontalBars rows={BAD_HOUSING} unit="ménages" tall />
           </>
         )}
       </div>
