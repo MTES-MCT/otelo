@@ -6,6 +6,7 @@ import { ComponentProps, FC, useState } from 'react'
 import { Bar, ComposedChart, Legend, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { dsfrHighlightColors, dsfrRealColors, getChartColor } from '~/components/charts/data-visualisation/colors'
 import { tutorialAnchor } from '~/components/simulations/tutorial/tutorial-content'
+import { useIsMobile } from '~/hooks/use-is-mobile'
 import { TFlowRequirementChartData, TSitadelData } from '~/schemas/results'
 import { formatNumber } from '~/utils/format-numbers'
 import styles from './synthesis-cn-evolution-chart.module.css'
@@ -81,6 +82,10 @@ export const SynthesisCnEvolutionChart: FC<SynthesisCnEvolutionChartProps> = ({ 
   const [showDetail, setShowDetail] = useQueryState('details', parseAsBoolean.withDefault(false))
   const [showAuthorizedHousing, setShowAuthorizedHousing] = useState(true)
   const [showStartedHousing, setShowStartedHousing] = useState(true)
+  // Sur mobile, huit pixels par barre dépassent la place disponible : Recharts répartit la largeur,
+  // sans l'espace entre barres qui ne leur laisserait qu'un trait.
+  const isMobile = useIsMobile()
+  const barSize = isMobile ? undefined : 8
 
   // Aggregate Sitadel data across all EPCIs by year
   const aggregatedSitadel = sitadelEpcis
@@ -151,8 +156,8 @@ export const SynthesisCnEvolutionChart: FC<SynthesisCnEvolutionChartProps> = ({ 
 
   return (
     <div className="fr-background-default--grey shadow" id="demographie-parc" {...tutorialAnchor('results-synthesis-chart')}>
-      <div className="fr-py-8w fr-px-5w">
-        <div className="fr-flex fr-justify-content-space-between fr-align-items-center">
+      <div className="fr-py-4w fr-px-2w fr-py-md-8w fr-px-md-5w">
+        <div className="fr-flex fr-justify-content-space-between fr-align-items-center fr-flex-wrap fr-flex-nowrap-md fr-flex-gap-2v fr-flex-gap-md-0">
           <h3 className="fr-h4 fr-mb-0">Besoins en construction neuve annualisés</h3>
           <button type="button" className="fr-link fr-text--sm" onClick={() => setShowDetail(!showDetail)}>
             {showDetail ? 'Masquer le détail par EPCI' : 'Voir le détail par EPCI'}
@@ -168,7 +173,7 @@ export const SynthesisCnEvolutionChart: FC<SynthesisCnEvolutionChartProps> = ({ 
         </div>
         <div className={styles.chartContainer}>
           <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart data={mergedData}>
+            <ComposedChart data={mergedData} barGap={isMobile ? 0 : undefined}>
               <XAxis dataKey="year" />
               <YAxis domain={[0, maxValue]} allowDecimals={false} width="auto" tickFormatter={formatNumber} />
 
@@ -190,11 +195,16 @@ export const SynthesisCnEvolutionChart: FC<SynthesisCnEvolutionChartProps> = ({ 
                   name="Permis de construire autorisés (Sit@del2)"
                   dataKey="authorizedHousing"
                   fill={getChartColor('authorizedHousing')}
-                  barSize={8}
+                  barSize={barSize}
                 />
               )}
               {showStartedHousing && (
-                <Bar name="Logements commencés (Sit@del2)" dataKey="startedHousing" fill={getChartColor('startedHousing')} barSize={8} />
+                <Bar
+                  name="Logements commencés (Sit@del2)"
+                  dataKey="startedHousing"
+                  fill={getChartColor('startedHousing')}
+                  barSize={barSize}
+                />
               )}
 
               {showDetail ? (
@@ -206,7 +216,7 @@ export const SynthesisCnEvolutionChart: FC<SynthesisCnEvolutionChartProps> = ({ 
                       dataKey={epci.code}
                       stackId="cn"
                       fill={epciColors[index % epciColors.length]}
-                      barSize={8}
+                      barSize={barSize}
                     />
                   ))}
 
@@ -234,7 +244,7 @@ export const SynthesisCnEvolutionChart: FC<SynthesisCnEvolutionChartProps> = ({ 
                   })()}
                 </>
               ) : (
-                <Bar name="Besoins en constructions neuves" dataKey="total" fill={getChartColor('housingNeeds')} barSize={8} />
+                <Bar name="Besoins en constructions neuves" dataKey="total" fill={getChartColor('housingNeeds')} barSize={barSize} />
               )}
 
               <Tooltip content={<CustomTooltip />} />

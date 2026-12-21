@@ -28,8 +28,11 @@ export const SimulationDemographicParcEvolution = ({
   }
   return (
     <div className="fr-background-default--grey shadow" id="demographie-parc" {...tutorialAnchor('results-parc-evolution')}>
-      <div className="fr-py-8w fr-px-5w">
-        <div id="demographique-parc-evolution" className="fr-flex fr-justify-content-space-between fr-align-items-center">
+      <div className="fr-py-4w fr-px-2w fr-py-md-8w fr-px-md-5w">
+        <div
+          id="demographique-parc-evolution"
+          className="fr-flex fr-justify-content-space-between fr-align-items-center fr-flex-wrap fr-flex-nowrap-md fr-flex-gap-2v fr-flex-gap-md-0"
+        >
           <h3 className="fr-h4 fr-mb-0">Démographie et évolution du parc</h3>
           <SimulationChartTableSwitch queryState="demographie" />
         </div>

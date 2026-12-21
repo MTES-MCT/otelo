@@ -1,5 +1,6 @@
 'use client'
 
+import { fr } from '@codegouvfr/react-dsfr'
 import Button from '@codegouvfr/react-dsfr/Button'
 import classNames from 'classnames'
 import { createContext, type ReactNode, useContext } from 'react'
@@ -62,6 +63,12 @@ const useStyles = tss.create({
     top: 0,
     right: 0,
     zIndex: 1,
+    // Sur mobile, le bouton flottant recouvre le titre ou la légende : il repasse dans le flux.
+    [fr.breakpoints.down('md')]: {
+      display: 'flex',
+      justifyContent: 'flex-end',
+      position: 'static',
+    },
   },
   inlineButtonWrapper: {
     display: 'flex',

@@ -5,3 +5,14 @@
 .compactRadio :global(.fr-radio-rich input[type="radio"] + label) {
   min-height: 3.5rem !important;
 }
+
+/* Trois cartes de scénario ne tiennent pas côte à côte sur mobile : une par ligne. */
+@media (max-width: 47.99em) {
+  .noWrap {
+    flex-wrap: wrap !important;
+  }
+
+  .noWrap > * {
+    flex: 1 1 100%;
+  }
+}

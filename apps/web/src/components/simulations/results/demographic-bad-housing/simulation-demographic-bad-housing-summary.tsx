@@ -47,7 +47,7 @@ export const SimulationDemographicBadHousingSummary = ({
 
   return (
     <div
-      className="fr-background-default--grey fr-flex fr-direction-column fr-py-8w fr-px-5w shadow"
+      className="fr-background-default--grey fr-flex fr-direction-column fr-py-4w fr-px-2w fr-py-md-8w fr-px-md-5w shadow"
       {...tutorialAnchor('results-needs-split')}
     >
       <h3 className="fr-h4">À quels besoins répondront ces logements ?</h3>

@@ -84,7 +84,7 @@ export const SimulationSettingsDropdown = ({ simulation, epci }: { simulation: T
   return (
     <>
       <div className="fr-flex fr-direction-column fr-flex-gap-4v">
-        <div className="fr-flex fr-flex-gap-2v" {...tutorialAnchor('results-settings')}>
+        <div className="fr-flex fr-flex-wrap fr-flex-nowrap-md fr-flex-gap-2v" {...tutorialAnchor('results-settings')}>
           <Button
             priority="tertiary no outline"
             iconPosition="right"

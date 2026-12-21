@@ -3,3 +3,10 @@
   grid-template-columns: repeat(4, 1fr);
   gap: 1rem;
 }
+
+/* Quatre colonnes ne tiennent pas sur mobile : une rubrique par ligne. */
+@media (max-width: 47.99em) {
+  .dropdown {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,9 +1,11 @@
 'use client'
 
+import { fr } from '@codegouvfr/react-dsfr'
 import { FC, ReactNode, useState } from 'react'
 import { Cell, Pie, PieChart, ResponsiveContainer } from 'recharts'
 import { tss } from 'tss-react'
 import { getChartColor } from '~/components/charts/data-visualisation/colors'
+import { useDonutRadii } from '~/components/charts/use-donut-radii'
 
 interface DonutDataItem {
   name: string
@@ -40,6 +42,7 @@ interface DonutChartProps {
 
 const DonutChart: FC<DonutChartProps> = ({ title, data, centerContent, onHover, activeIndex, legendItems }) => {
   const { classes } = useStyles()
+  const radii = useDonutRadii()
 
   const onPieEnter = (_: unknown, index: number) => {
     onHover(index)
@@ -58,8 +61,8 @@ const DonutChart: FC<DonutChartProps> = ({ title, data, centerContent, onHover, 
               data={data}
               cx="50%"
               cy="50%"
-              innerRadius={155}
-              outerRadius={185}
+              innerRadius={radii.inner}
+              outerRadius={radii.outer}
               dataKey="value"
               onMouseEnter={onPieEnter}
               onMouseLeave={onPieLeave}
@@ -81,8 +84,8 @@ const DonutChart: FC<DonutChartProps> = ({ title, data, centerContent, onHover, 
                 data={[data[activeIndex]]}
                 cx="50%"
                 cy="50%"
-                innerRadius={152}
-                outerRadius={188}
+                innerRadius={radii.activeInner}
+                outerRadius={radii.activeOuter}
                 dataKey="value"
                 stroke="none"
                 startAngle={data
@@ -302,16 +305,30 @@ const useStyles = tss.create({
   chartsRow: {
     display: 'flex',
     justifyContent: 'space-evenly',
+    [fr.breakpoints.down('md')]: {
+      alignItems: 'center',
+      flexDirection: 'column',
+      gap: '2rem',
+    },
   },
   chartWithLegend: {
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
+    [fr.breakpoints.down('md')]: {
+      width: '100%',
+    },
   },
   chartWrapper: {
     position: 'relative',
     width: '400px',
     height: '400px',
+    [fr.breakpoints.down('md')]: {
+      aspectRatio: '1 / 1',
+      height: 'auto',
+      maxWidth: '400px',
+      width: '100%',
+    },
   },
   centerContent: {
     position: 'absolute',
