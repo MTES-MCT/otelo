@@ -94,9 +94,12 @@ export const ResultsPreview = () => {
 
   return (
     <section className={styles.preview} aria-roledescription="carrousel" aria-label="Aperçu de la page de résultats">
-      <p className={classNames(fr.cx('fr-text--xs', 'fr-mb-2w'), 'fr-text-mention--grey', styles.previewLabel)}>
-        Aperçu de la page de résultats
-      </p>
+      <div className={classNames(fr.cx('fr-mb-2w'), styles.previewHeader)}>
+        <p className={classNames(fr.cx('fr-text--xs', 'fr-mb-0'), 'fr-text-mention--grey', styles.previewLabel)}>
+          Aperçu de la page de résultats
+        </p>
+        <p className={classNames(fr.cx('fr-text--xs', 'fr-mb-0'), 'fr-text-mention--grey')}>Exemple illustratif</p>
+      </div>
 
       <div className={styles.slide} aria-live="polite">
         {/* Le mal-logement ne dépend pas du scénario démographique : le sélecteur disparaît et le graphique occupe sa place. */}

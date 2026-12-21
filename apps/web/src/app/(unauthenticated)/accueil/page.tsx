@@ -12,6 +12,8 @@ import { SectionTestimonials } from './_components/section-testimonials/section-
 
 export const metadata: Metadata = {
   title: 'Accueil Otelo',
+  description:
+    "Outil gratuit du ministère de la Transition écologique et du Cerema pour estimer les besoins en logements de votre territoire et construire les scénarios adaptés à vos documents d'urbanisme (SCoT, PLH, PLUi).",
 }
 
 export const dynamic = 'force-dynamic'

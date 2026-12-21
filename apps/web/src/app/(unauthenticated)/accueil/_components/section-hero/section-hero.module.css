@@ -43,6 +43,14 @@
   text-wrap: initial;
 }
 
+.previewHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+
 .previewLabel {
   text-transform: uppercase;
   letter-spacing: 0.04em;
