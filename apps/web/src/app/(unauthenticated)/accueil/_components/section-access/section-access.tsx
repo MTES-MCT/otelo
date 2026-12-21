@@ -15,7 +15,7 @@ export const SectionAccess = ({ session }: SectionAccessProps) => {
   }
 
   return (
-    <section className={classNames(fr.cx('fr-py-12v'), styles.section)}>
+    <section id="acces" className={classNames(fr.cx('fr-py-12v'), styles.section)}>
       <div className={fr.cx('fr-container')}>
         <h2 className={fr.cx('fr-h2', 'fr-mb-2w')}>Accéder à l'outil d'estimation</h2>
         <p className={fr.cx('fr-text--lead', 'fr-mb-6w')}>

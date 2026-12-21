@@ -1,48 +1,95 @@
 .heroSection {
-  position: relative;
-  padding-top: 4rem;
-  padding-bottom: 2rem;
   text-wrap: balance;
 }
 
+.row {
+  row-gap: 2rem;
+}
+
 .title {
-  font-size: 3.5rem;
+  font-size: 3.25rem;
   line-height: 1.15;
+
+  @media (max-width: 767px) {
+    font-size: 2.25rem;
+  }
 }
 
-.description {
-  font-size: 1.375rem;
-  line-height: 1.3;
-}
-
-.heroSide {
+.creators {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem 2.5rem;
+  border-top: 1px solid var(--border-default-grey);
+}
+
+.logoMinistere {
+  width: auto;
+  height: 6.5rem;
+}
+
+.logoCerema {
+  width: auto;
+  height: 3.75rem;
+}
+
+.preview {
+  padding: 1.75rem;
+  background-color: var(--background-default-grey);
+  border: 1px solid var(--border-default-grey);
+  box-shadow: var(--raised-shadow);
+  text-wrap: initial;
+}
+
+.previewLabel {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.slide {
+  min-height: 21rem;
+}
+
+.chart {
+  width: 100%;
+  height: 14rem;
+}
+
+.total {
+  font-size: 2rem;
+  line-height: 2.5rem;
+  color: var(--text-title-blue-france);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-top: 1px solid var(--border-default-grey);
+}
+
+.dots {
+  display: flex;
+  align-items: center;
+}
+
+.dot {
+  display: flex;
   align-items: center;
   justify-content: center;
-}
+  width: 2.75rem;
+  height: 2.75rem;
 
-.heroSideImgs {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-
-  @media (max-width: 991px) {
-    flex-direction: row;
+  &::before {
+    content: "";
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 50%;
+    background-color: var(--border-action-low-blue-france);
   }
 
-  @media (max-width: 576px) {
-    flex-direction: column;
+  &[aria-current="true"]::before {
+    background-color: var(--background-action-high-blue-france);
   }
-}
-
-.heroContent {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  margin-bottom: 2rem;
-}
-
-.logo {
-  width: 200px;
 }
