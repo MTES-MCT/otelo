@@ -45,7 +45,11 @@ export const QuickAccessItems: FC = () => {
                 onClick={() =>
                   signOut({
                     fetchOptions: {
-                      onSuccess: () => {
+                      onSuccess: (ctx) => {
+                        // Session ProConnect : better-auth emmène déjà le navigateur fermer la session là-bas.
+                        if (ctx.data?.redirect) {
+                          return
+                        }
                         router.push('/accueil')
                         router.refresh()
                       },

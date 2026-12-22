@@ -6,6 +6,7 @@ import {
   prepareUserBeforeCreate,
   recordLoginEvent,
   resolveLoginProvider,
+  resolveSignOutBody,
   sendTwoFactorCode,
   toProConnectProfile,
   touchLoginEvent,
@@ -19,7 +20,7 @@ jest.mock('better-auth', () => ({
   }),
 }))
 jest.mock('better-auth/adapters/prisma', () => ({ prismaAdapter: jest.fn() }))
-jest.mock('better-auth/api', () => ({ createAuthMiddleware: (fn: unknown) => fn }))
+jest.mock('better-auth/api', () => ({ createAuthMiddleware: (fn: unknown) => fn, getSessionFromCtx: jest.fn() }))
 jest.mock('better-auth/crypto', () => ({
   generateRandomString: jest.fn(() => 'secret-aleatoire'),
   symmetricEncrypt: jest.fn(async ({ data }: { data: string }) => `chiffre(${data})`),
@@ -424,6 +425,50 @@ describe('better-auth hooks', () => {
 
       await expect(touchLoginEvent(mockDb, { id: 'session-1', userId: 'user-123' })).resolves.toBeUndefined()
       expect(consoleError).toHaveBeenCalled()
+
+      consoleError.mockRestore()
+    })
+  })
+
+  describe('resolveSignOutBody', () => {
+    const mockDb = { loginEvent: { findUnique: jest.fn() } }
+
+    beforeEach(() => {
+      jest.clearAllMocks()
+    })
+
+    it('should send a ProConnect session back to the registered post-logout URL with a state', async () => {
+      mockDb.loginEvent.findUnique.mockResolvedValue({ provider: 'proconnect' })
+
+      await expect(resolveSignOutBody(mockDb, 'session-1', 'https://otelo.test')).resolves.toEqual({
+        callbackURL: 'https://otelo.test/deconnexion',
+        state: 'secret-aleatoire',
+      })
+      expect(mockDb.loginEvent.findUnique).toHaveBeenCalledWith({
+        where: { sessionId: 'session-1' },
+        select: { provider: true },
+      })
+    })
+
+    it.each([
+      ['a password session', { provider: 'credential' }],
+      ['a session without login event', null],
+    ])('should only close the local session for %s', async (_label, loginEvent) => {
+      mockDb.loginEvent.findUnique.mockResolvedValue(loginEvent)
+
+      await expect(resolveSignOutBody(mockDb, 'session-1', 'https://otelo.test')).resolves.toEqual({ disableRedirect: true })
+    })
+
+    it('should only close the local session when there is no session', async () => {
+      await expect(resolveSignOutBody(mockDb, undefined, 'https://otelo.test')).resolves.toEqual({ disableRedirect: true })
+      expect(mockDb.loginEvent.findUnique).not.toHaveBeenCalled()
+    })
+
+    it('should fall back to a local sign-out when the lookup fails', async () => {
+      const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined)
+      mockDb.loginEvent.findUnique.mockRejectedValue(new Error('db down'))
+
+      await expect(resolveSignOutBody(mockDb, 'session-1', 'https://otelo.test')).resolves.toEqual({ disableRedirect: true })
 
       consoleError.mockRestore()
     })

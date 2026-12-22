@@ -2,7 +2,7 @@ import { TWO_FACTOR_CODE_LENGTH } from '@otelo/shared'
 import { PrismaPg } from '@prisma/adapter-pg'
 import { betterAuth } from 'better-auth'
 import { prismaAdapter } from 'better-auth/adapters/prisma'
-import { createAuthMiddleware } from 'better-auth/api'
+import { createAuthMiddleware, getSessionFromCtx } from 'better-auth/api'
 import { generateRandomString, symmetricEncrypt } from 'better-auth/crypto'
 import { admin, genericOAuth, twoFactor } from 'better-auth/plugins'
 import { adminAc, userAc } from 'better-auth/plugins/admin/access'
@@ -341,6 +341,48 @@ export async function touchLoginEvent(db: LoginEventPrismaLike, session: Session
   }
 }
 
+/** Chemin de retour déclaré auprès de ProConnect (`post_logout_redirect_uri`) : il doit rester stable. */
+export const PROCONNECT_POST_LOGOUT_PATH = '/deconnexion'
+
+type SignOutPrismaLike = {
+  loginEvent: {
+    findUnique: (args: { where: { sessionId: string }; select: { provider: true } }) => Promise<{ provider: string | null } | null>
+  }
+}
+
+/**
+ * Corps à donner à `/sign-out` selon la façon dont la session a été ouverte.
+ *
+ * better-auth 1.7 enchaîne de lui-même sur la fin de session du fournisseur dès que le
+ * compte en possède un, mais sans adresse de retour : ProConnect gardait alors l'utilisateur
+ * chez lui. Une session ouverte par ProConnect repart donc avec l'adresse de retour déclarée
+ * et un `state`, que ProConnect exige.
+ *
+ * Une session ouverte par mot de passe ne ferme que la session Otelo, même si le compte est
+ * aussi rattaché à ProConnect : la session ProConnect n'a pas été ouverte ici.
+ */
+export async function resolveSignOutBody(db: SignOutPrismaLike, sessionId: string | undefined, clientBaseUrl: string) {
+  const localOnly = { disableRedirect: true }
+  if (!sessionId) {
+    return localOnly
+  }
+
+  try {
+    const loginEvent = await db.loginEvent.findUnique({ where: { sessionId }, select: { provider: true } })
+    if (loginEvent?.provider !== 'proconnect') {
+      return localOnly
+    }
+  } catch (error) {
+    console.error('[sign-out] Failed to resolve the login provider', error)
+    return localOnly
+  }
+
+  return {
+    callbackURL: `${clientBaseUrl}${PROCONNECT_POST_LOGOUT_PATH}`,
+    state: generateRandomString(32),
+  }
+}
+
 /**
  * Profil brut ProConnect, tel que better-auth 1.7 l'attend de `getUserInfo`.
  *
@@ -636,6 +678,11 @@ export const auth = betterAuth({
    */
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path === '/sign-out') {
+        const session = await getSessionFromCtx(ctx)
+        return { context: { body: await resolveSignOutBody(prisma, session?.session.id, env.CLIENT_BASE_URL) } }
+      }
+
       if (ctx.path !== '/sign-in/email') {
         return
       }
